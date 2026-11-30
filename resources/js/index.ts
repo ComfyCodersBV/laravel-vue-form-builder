@@ -16,6 +16,8 @@ export type {
     HttpFormSubmitter,
     HttpFormErrorAdapter,
 } from "./composables/useHttpForm"
+export { registerButtonIcons, resolveButtonIcon } from "./lib/button-icons"
+export type { ButtonIcons } from "./lib/button-icons"
 export { default as BaseField } from "./components/Fields/BaseField.vue"
 export { configureFormMessages, resetFormMessages, useFormMessages, en as englishMessages, nl as dutchMessages } from "./lib/messages"
 export type { FormMessages, FormMessagesConfig } from "./lib/messages"

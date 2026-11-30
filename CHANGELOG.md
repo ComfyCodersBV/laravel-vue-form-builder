@@ -2,6 +2,13 @@
 
 All notable changes to `laravel-vue-form-builder` will be documented in this file.
 
+## 1.29.0 - 2026-11-30
+* A `Submit`, `Button` or `DeleteButton` with an `icon` (sent by `tranquil-tools/laravel-form-builder` 1.26 from
+  `->icon('save')` or `buttons.submit_icon` in `config/form-builder.php`) shows that icon before its label, also on the
+  submit button of the last step. Register the icon components once with `registerButtonIcons({ save: Save })`; a name
+  that is not registered renders no icon. The icon is `aria-hidden`, so the label stays the accessible name.
+* The renderer supports schema version `1.20` and requires `tranquil-tools/laravel-form-builder` `^1.26`.
+
 ## 1.28.4 - 2026-11-27
 * `->autocomplete()` on a number field now reaches the `<input>`. The number field dropped the attribute, so browsers still offered autofill suggestions.
 

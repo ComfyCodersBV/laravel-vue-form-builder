@@ -14,6 +14,34 @@ Submit::make()
 The `name` argument to `make()` is optional for submit buttons. The default label is `Save` (translatable via
 `vue-form-builder::buttons.save`).
 
+### An icon on a button
+
+`->icon('save')` puts an icon before the label of any button (`Submit`, `Button`, `DeleteButton`). The schema carries
+only the name, so register the icon components once in your app, for example in `resources/js/app.ts`:
+
+```ts
+import { registerButtonIcons } from '@form-builder';
+import { Archive, Save, Send } from '@lucide/vue';
+
+registerButtonIcons({ archive: Archive, save: Save, send: Send });
+```
+
+```php
+Submit::make()
+    ->label('Send')
+    ->icon('send')
+```
+
+Give every submit button of the app the same icon with `'buttons' => ['submit_icon' => 'save']` in
+`config/form-builder.php`, see [Configuration](../configuration.md#buttons). A submit button's own `->icon()` wins, and
+`->icon(null)` drops the icon for that button.
+
+- The icon renders as `size-4` with `aria-hidden="true"`, so the label stays the accessible name.
+- A name that is not registered renders no icon, and the label stays.
+- The icon also shows on the submit button of the last [step](../steps.md).
+
+Requires `tranquil-tools/laravel-form-builder` 1.26.
+
 ### Icon or markup on a button
 
 Pass an `HtmlString` as label to put an icon or other markup on any button. Give icon-only buttons an `ariaLabel()` so
@@ -194,6 +222,7 @@ All button types (`Button`, `Submit`, `DeleteButton`) support these methods:
 | `->labelExpression(string)` | Label computed from the form                                                             |
 | `->disabledIf(string)`      | Disables the button while the expression holds                                           |
 | `->emit(string)`            | Fires `@button` on `<Form>` with this name on click (`Button` only)                      |
+| `->icon(?string)`           | Name of an icon registered with `registerButtonIcons()`, shown before the label          |
 
 ## Translations
 

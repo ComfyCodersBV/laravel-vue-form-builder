@@ -16,6 +16,7 @@ interface Props {
     disabled?: boolean | string
     labelExpression?: string
     disabledIf?: string
+    icon?: string
     form?: any
 }
 
@@ -38,6 +39,7 @@ const mergedClassName = computed(() => cn('w-fit', props.className));
         :disabled="disabled"
         :label-expression="labelExpression"
         :disabled-if="disabledIf"
+        :icon="icon"
         :form="form"
         type="submit"
     />

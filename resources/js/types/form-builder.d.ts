@@ -178,6 +178,7 @@ export interface Field {
     variant?: string
     labelHtml?: string
     ariaLabel?: string
+    icon?: string
     confirmTitle?: string
     confirmMessage?: string
     cancelLabel?: string

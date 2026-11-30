@@ -3,6 +3,7 @@ import { Check } from '@lucide/vue'
 import { computed, nextTick, ref, watch } from 'vue'
 import FormRenderer from './FormRenderer.vue'
 import { Button } from './ui/button'
+import { resolveButtonIcon } from '../lib/button-icons'
 import { conditionData, expressionHolds, expressionValue, formValues, meetsCondition, visibleValueFields } from '../lib/conditions'
 import { carriesValue, flattenFields } from '../lib/fields'
 import { normalizeColumns, type FormColumns } from '../lib/layout'
@@ -41,6 +42,8 @@ const submitLabel = computed(() => {
 
     return computedLabel || field?.label || messages.value.save
 })
+
+const submitIcon = computed(() => resolveButtonIcon(props.submitField?.icon))
 
 const submitDisabled = computed(() => {
     const field = props.submitField
@@ -298,6 +301,7 @@ defineExpose({ next, previous, jumpToFirstError, isLast, currentIndex, currentSt
                 :disabled="submitDisabled"
                 data-step-submit
             >
+                <component :is="submitIcon" v-if="submitIcon" class="size-4" aria-hidden="true" data-button-icon />
                 {{ submitLabel }}
             </Button>
         </div>
