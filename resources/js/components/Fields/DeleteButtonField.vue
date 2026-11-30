@@ -15,6 +15,7 @@ interface Props {
     disabled?: boolean | string;
     labelExpression?: string;
     disabledIf?: string;
+    icon?: string;
     form?: any;
 }
 
@@ -36,6 +37,7 @@ defineProps<Props>();
         :disabled="disabled"
         :label-expression="labelExpression"
         :disabled-if="disabledIf"
+        :icon="icon"
         :form="form"
         variant="destructive"
     />

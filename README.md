@@ -18,6 +18,13 @@ Topics covered:
 - [Date & Time, including the touch picker and `TouchTimePicker`](https://docs.comfycoders.nl/laravel-vue-form-builder/v1/fields/date-time)
 - [Configuration](https://docs.comfycoders.nl/laravel-vue-form-builder/v1/configuration)
 
+## Button icons
+
+`->icon('save')` on a `Submit`, `Button` or `DeleteButton` shows that icon before the label, and
+`'buttons' => ['submit_icon' => 'save']` in `config/form-builder.php` gives every submit button one. Register the icon
+components once with `registerButtonIcons({ save: Save })` from `@form-builder`. See
+[Buttons & Actions](https://docs.comfycoders.nl/laravel-vue-form-builder/v1/fields/buttons#an-icon-on-a-button).
+
 ## Required fields
 
 The label of every field whose rules contain `required` gets an asterisk, with a hidden "(required)" for screen

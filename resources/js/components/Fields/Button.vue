@@ -7,6 +7,7 @@ import { useFieldListeners } from '../../lib/listeners';
 import { buttonEventKey } from '../../lib/button-events';
 import { conditionData, expressionHolds, expressionValue, formValues } from '../../lib/conditions';
 import { formFieldsKey } from '../../lib/fields';
+import { resolveButtonIcon } from '../../lib/button-icons';
 import {
     Dialog,
     DialogClose,
@@ -35,6 +36,7 @@ interface Props {
     labelExpression?: string
     disabledIf?: string
     emit?: string
+    icon?: string
     form?: any
 }
 
@@ -55,6 +57,7 @@ const props = withDefaults(defineProps<Props>(), {
     labelExpression: undefined,
     disabledIf: undefined,
     emit: undefined,
+    icon: undefined,
     form: undefined,
 })
 
@@ -75,6 +78,8 @@ const shownLabel = computed(() => {
 
     return computedLabel || props.label
 })
+
+const iconComponent = computed(() => resolveButtonIcon(props.icon))
 
 const deleting = ref(false)
 
@@ -161,6 +166,7 @@ const { listeners } = useFieldListeners()
                     :class="cn('inline-flex items-center rounded px-4 py-2 text-sm font-medium', className, inputClassName)"
                     :aria-label="ariaLabel"
                 >
+                    <component :is="iconComponent" v-if="iconComponent" class="size-4" aria-hidden="true" data-button-icon />
                     <span v-if="labelHtml" class="inline-flex items-center gap-1.5" v-html="labelHtml" />
                     <template v-else>{{ shownLabel }}</template>
                 </Button>
@@ -202,6 +208,7 @@ const { listeners } = useFieldListeners()
             :aria-label="ariaLabel"
             @click="announce"
         >
+            <component :is="iconComponent" v-if="iconComponent" class="size-4" aria-hidden="true" data-button-icon />
             <span v-if="labelHtml" class="inline-flex items-center gap-1.5" v-html="labelHtml" />
             <template v-else>{{ shownLabel }}</template>
         </Button>

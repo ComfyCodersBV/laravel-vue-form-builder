@@ -76,6 +76,19 @@ field without its own `->weekStartsOn()` or `->weekNumbers()`. `null` keeps the 
 
 ---
 
+## Buttons
+
+```php
+'buttons' => [
+    'submit_icon' => null,      // 'save'
+],
+```
+
+The icon of every `Submit` without its own `->icon()`: the name of an icon registered with `registerButtonIcons()`.
+`null` sends no icon. See [An icon on a button](fields/buttons.md#an-icon-on-a-button).
+
+---
+
 ## Money and translatable fields
 
 ```php
