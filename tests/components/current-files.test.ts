@@ -105,4 +105,28 @@ describe('file field with a list of current files', () => {
         expect(wrapper.find('[data-current-file] a').exists()).toBe(false)
         expect(wrapper.find('[data-current-file]').text()).toContain('avatar.svg')
     })
+
+    it('lists a data image entry by name without a link', () => {
+        const wrapper = mount(Form, {
+            props: {
+                schema: schemaWith({
+                    ...attachments,
+                    currentFiles: [{ key: '0', name: 'scan.png', url: 'data:image/png;base64,AAAA' }],
+                }),
+            },
+        })
+
+        expect(wrapper.find('[data-current-file-item] a').exists()).toBe(false)
+        expect(wrapper.find('[data-current-file-item]').text()).toContain('scan.png')
+    })
+
+    it('shows a thumbnail for an image data url in capitals', () => {
+        const wrapper = mount(Form, {
+            props: {
+                schema: schemaWith({ name: 'avatar', type: 'file', preview: true, currentUrl: 'DATA:IMAGE/png;base64,AAAA', currentName: 'a.png' }),
+            },
+        })
+
+        expect(wrapper.find('[data-current-file] img').exists()).toBe(true)
+    })
 })

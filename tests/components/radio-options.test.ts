@@ -115,6 +115,7 @@ describe('radio option links a browser would read differently', () => {
         const hrefs = wrapper.findAll('[data-option-link]').map((link) => link.attributes('href') ?? '')
 
         expect(hrefs.some((href) => /^[\u0000-\u0020]*javascript:/i.test(href.replace(/[\t\n\r]/g, '')))).toBe(false)
+        expect(wrapper.find('[data-option="1"] [data-option-link]').attributes('href')).toBe('\u00a0javascript:alert(1)')
         expect(wrapper.find('[data-option="2"] [data-option-link]').exists()).toBe(false)
         expect(wrapper.find('[data-option="3"] [data-option-link]').attributes('href')).toBe('/units/3')
     })
