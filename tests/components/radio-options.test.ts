@@ -1,7 +1,7 @@
 import { mount } from '@vue/test-utils'
 import { describe, expect, it } from 'vitest'
 import Form from '../../resources/js/components/Form.vue'
-import { isSafeHref } from '../../resources/js/lib/links'
+import { isInternalHref, isSafeFileUrl, isSafeHref } from '../../resources/js/lib/links'
 
 const schemaWith = (fields: Record<string, unknown>[]) => ({
     schemaVersion: '1.5',
@@ -58,7 +58,15 @@ describe('radio options with a description and a link', () => {
         [' javascript:alert(1)', false],
         ['data:text/html,x', false],
         ['', false],
-    ])('judges %s as safe: %s', (href, safe) => {
+        ['java\tscript:alert(1)', false],
+        ['java\nscript:alert(1)', false],
+        ['\x0cjavascript:alert(1)', false],
+        ['\x01javascript:alert(1)', false],
+        ['javascript:alert(1)\x00', false],
+        ['\x01\t', false],
+        ['ht\ttps://example.com', true],
+        ['/units\t/1', true],
+    ])('judges %j as safe: %s', (href, safe) => {
         expect(isSafeHref(href)).toBe(safe)
     })
 })
@@ -92,5 +100,44 @@ describe('radio option links with a target', () => {
 
     it('keeps an internal link with target _self on Inertia', () => {
         expect(wrapper.find('[data-option="3"] [data-option-link]').attributes('target')).toBeUndefined()
+    })
+})
+
+describe('radio option links a browser would read differently', () => {
+    it('never renders a link that starts with javascript:', () => {
+        const options = [
+            { value: 1, label: 'Space', href: '\u00a0javascript:alert(1)', linkLabel: 'Space' },
+            { value: 2, label: 'Tab', href: 'java\tscript:alert(1)', linkLabel: 'Tab' },
+            { value: 3, label: 'Padded', href: ' /units/3 ', linkLabel: 'Padded' },
+        ]
+        const wrapper = mount(Form, { props: { schema: schemaWith([{ name: 'unit', type: 'radio', options }]) } })
+
+        const hrefs = wrapper.findAll('[data-option-link]').map((link) => link.attributes('href') ?? '')
+
+        expect(hrefs.some((href) => /^[\u0000-\u0020]*javascript:/i.test(href.replace(/[\t\n\r]/g, '')))).toBe(false)
+        expect(wrapper.find('[data-option="1"] [data-option-link]').attributes('href')).toBe('\u00a0javascript:alert(1)')
+        expect(wrapper.find('[data-option="2"] [data-option-link]').exists()).toBe(false)
+        expect(wrapper.find('[data-option="3"] [data-option-link]').attributes('href')).toBe('/units/3')
+    })
+
+    it.each([
+        ['/units/1', true],
+        ['//evil.example', false],
+        ['/\t/evil.example', false],
+        ['/\\evil.example', false],
+        ['https://example.com', false],
+    ])('judges %j as internal: %s', (href, internal) => {
+        expect(isInternalHref(href)).toBe(internal)
+    })
+
+    it.each([
+        ['data:image/png;base64,AAAA', true],
+        ['DATA:IMAGE/png;base64,AAAA', true],
+        ['/files/a.pdf', true],
+        ['data:text/html,x', false],
+        ['\x0cdata:text/html,x', false],
+        ['\x0cjavascript:alert(1)', false],
+    ])('judges %j as a safe file url: %s', (url, safe) => {
+        expect(isSafeFileUrl(url)).toBe(safe)
     })
 })

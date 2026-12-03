@@ -63,4 +63,70 @@ describe('file field with a list of current files', () => {
         expect(wrapper.findAll('[data-current-file-item]')).toHaveLength(2)
         expect(wrapper.find('[data-current-file-item] input[type="checkbox"]').exists()).toBe(false)
     })
+
+    it('renders no link for a current file url a browser would run as a script', () => {
+        const wrapper = mount(Form, {
+            props: {
+                schema: schemaWith({
+                    ...attachments,
+                    currentFiles: [{ key: '0', name: 'evil.pdf', url: 'java\tscript:alert(1)' }],
+                }),
+            },
+        })
+
+        expect(wrapper.find('[data-current-file-item] a').exists()).toBe(false)
+        expect(wrapper.find('[data-current-file-item]').text()).toContain('evil.pdf')
+    })
+
+    it('shows no single current file with a script url', () => {
+        const wrapper = mount(Form, {
+            props: {
+                schema: schemaWith({ name: 'avatar', type: 'file', currentUrl: 'javascript:alert(1)', currentName: 'a.png' }),
+            },
+        })
+
+        expect(wrapper.find('[data-current-file]').exists()).toBe(false)
+    })
+
+    it('shows a data image without a link to it', () => {
+        const wrapper = mount(Form, {
+            props: {
+                schema: schemaWith({
+                    name: 'avatar',
+                    type: 'file',
+                    preview: true,
+                    currentUrl: 'data:image/svg+xml;base64,PHN2Zz48L3N2Zz4=',
+                    currentName: 'avatar.svg',
+                }),
+            },
+        })
+
+        expect(wrapper.find('[data-current-file] img').exists()).toBe(true)
+        expect(wrapper.find('[data-current-file] a').exists()).toBe(false)
+        expect(wrapper.find('[data-current-file]').text()).toContain('avatar.svg')
+    })
+
+    it('lists a data image entry by name without a link', () => {
+        const wrapper = mount(Form, {
+            props: {
+                schema: schemaWith({
+                    ...attachments,
+                    currentFiles: [{ key: '0', name: 'scan.png', url: 'data:image/png;base64,AAAA' }],
+                }),
+            },
+        })
+
+        expect(wrapper.find('[data-current-file-item] a').exists()).toBe(false)
+        expect(wrapper.find('[data-current-file-item]').text()).toContain('scan.png')
+    })
+
+    it('shows a thumbnail for an image data url in capitals', () => {
+        const wrapper = mount(Form, {
+            props: {
+                schema: schemaWith({ name: 'avatar', type: 'file', preview: true, currentUrl: 'DATA:IMAGE/png;base64,AAAA', currentName: 'a.png' }),
+            },
+        })
+
+        expect(wrapper.find('[data-current-file] img').exists()).toBe(true)
+    })
 })

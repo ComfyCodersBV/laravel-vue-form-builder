@@ -464,7 +464,9 @@ with `/`. Requires `tranquil-tools/laravel-form-builder` 1.5 and `laravel-vue-fo
 
 Descriptions and link labels are rendered as text, never as HTML. A link only renders for a relative URL or an
 `http`, `https`, `mailto` or `tel` URL; anything else (`javascript:`, `data:`, …) is dropped by the core and ignored by
-the renderer. A link starting with `/` navigates through Inertia, unless it has a target.
+the renderer. Both first strip what a browser strips: control characters and spaces around the URL, and tabs and
+newlines inside it, so `java\tscript:` counts as `javascript:` (`tranquil-tools/laravel-form-builder` 1.26.4 and
+`laravel-vue-form-builder` 1.29.1). A link starting with `/` navigates through Inertia, unless it has a target.
 
 An option given as an array with `'disabled' => true` is shown but cannot be chosen. A [Select](#disabled-options-and-separators)
 takes the same option shape.
