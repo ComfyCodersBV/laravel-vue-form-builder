@@ -9,7 +9,7 @@ import { Link } from '@inertiajs/vue3'
 import { computed, ref, watch } from 'vue'
 import { useDescribedBy } from '../../lib/described-by'
 import { useFieldId } from '../../lib/field-id'
-import { isInternalHref, isSafeHref } from '../../lib/links'
+import { isInternalHref, isSafeHref, normalizeHref } from '../../lib/links'
 
 type Options = Record<string, string> | Array<FieldOption> | Array<string | number>
 
@@ -62,7 +62,7 @@ function onUpdateInternal(key: unknown) {
 }
 
 function linkOf(option: FieldOption): string | null {
-  return option.linkLabel && isSafeHref(option.href) ? option.href.trim() : null
+  return option.linkLabel && isSafeHref(option.href) ? normalizeHref(option.href) : null
 }
 
 function targetOf(option: FieldOption): string | undefined {

@@ -10,7 +10,7 @@ import { cn } from '../../lib/utils'
 import { Tooltip, TooltipContent, TooltipTrigger } from '../ui/tooltip'
 import { Info } from '@lucide/vue'
 import { useFormMessages } from '../../lib/messages'
-import { isSafeFileUrl } from '../../lib/links'
+import { isSafeFileUrl, isSafeHref } from '../../lib/links'
 
 interface FileFieldProps extends Field {
     prepend?: string
@@ -193,7 +193,7 @@ const inputId = useFieldId(() => props.name)
               >
                   <div class="min-w-0 flex-1">
                       <a
-                          v-if="isSafeFileUrl(file.url)"
+                          v-if="isSafeHref(file.url)"
                           :href="file.url"
                           target="_blank"
                           rel="noopener"
@@ -268,16 +268,23 @@ const inputId = useFieldId(() => props.name)
         </div>
 
         <div v-if="safeCurrentUrl" class="mt-2 flex items-center gap-3 text-sm" data-current-file>
-            <a v-if="showsImage" :href="safeCurrentUrl" target="_blank" rel="noopener" class="shrink-0">
+            <a v-if="showsImage && isSafeHref(safeCurrentUrl)" :href="safeCurrentUrl" target="_blank" rel="noopener" class="shrink-0">
                 <img
                     :src="safeCurrentUrl"
                     :alt="currentName ?? ''"
                     :class="cn('size-16 rounded-md border border-input object-cover', isRemoving ? 'opacity-40' : '')"
                 />
             </a>
+            <img
+                v-else-if="showsImage"
+                :src="safeCurrentUrl"
+                :alt="currentName ?? ''"
+                :class="cn('size-16 shrink-0 rounded-md border border-input object-cover', isRemoving ? 'opacity-40' : '')"
+            />
             <div class="min-w-0 flex-1 space-y-1">
                 <div class="text-xs text-muted-foreground">{{ messageContext.messages.currentFile }}</div>
                 <a
+                    v-if="isSafeHref(safeCurrentUrl)"
                     :href="safeCurrentUrl"
                     target="_blank"
                     rel="noopener"
@@ -285,6 +292,7 @@ const inputId = useFieldId(() => props.name)
                 >
                     {{ currentName || safeCurrentUrl }}
                 </a>
+                <span v-else :class="cn('block truncate', isRemoving ? 'text-muted-foreground line-through' : '')">{{ currentName }}</span>
                 <label v-if="removeFlag" class="inline-flex cursor-pointer items-center gap-2 text-xs">
                     <input
                         type="checkbox"

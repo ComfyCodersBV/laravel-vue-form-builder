@@ -1,6 +1,6 @@
 const SAFE_SCHEMES = ['http', 'https', 'mailto', 'tel'];
 
-function normalizeHref(href: string): string {
+export function normalizeHref(href: string): string {
     return href.replace(/^[\u0000- ]+|[\u0000- ]+$/g, '').replace(/[\t\n\r]/g, '');
 }
 
@@ -29,5 +29,7 @@ export function isSafeFileUrl(url: unknown): url is string {
 }
 
 export function isInternalHref(href: string): boolean {
-    return href.startsWith('/') && !href.startsWith('//');
+    const normalized = normalizeHref(href);
+
+    return normalized.startsWith('/') && !/^\/[\/\\]/.test(normalized);
 }

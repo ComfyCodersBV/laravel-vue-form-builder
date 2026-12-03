@@ -7,7 +7,12 @@ All notable changes to `laravel-vue-form-builder` will be documented in this fil
   the scheme, as a browser does. A radio link such as `"java\tscript:alert(1)"` counted as safe and could run
   JavaScript.
 * A file field renders its current file, and each entry of its list of current files, only as a link when the url
-  passes the same check or is a `data:image/` url. `isSafeFileUrl()` holds that check.
+  passes the same check. A `data:image/` url shows as a thumbnail without a link to it, and `isSafeFileUrl()` holds
+  the check for the thumbnail.
+* A radio link renders as the browser reads it, without the spaces and control characters around it, instead of
+  `trim()`, which also strips spaces a browser keeps.
+* `isInternalHref()` reads the link the same way, so `/\t/example.com` and `/\example.com` no longer count as
+  internal and are not followed through Inertia.
 
 ## 1.29.0 - 2026-11-30
 * A `Submit`, `Button` or `DeleteButton` with an `icon` (sent by `tranquil-tools/laravel-form-builder` 1.26 from

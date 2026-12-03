@@ -85,8 +85,9 @@ or a `data:image/` URL gets a thumbnail; `->preview(false)` keeps it to the link
 
 A current URL gets the same check as a radio link: a relative URL, an `http`, `https`, `mailto` or `tel` URL, or a
 `data:image/` URL. Any other URL, such as `javascript:`, is left out by the core and ignored by the renderer, so a
-`File` shows no current file and a `Files` entry shows its name without a link (`tranquil-tools/laravel-form-builder`
-1.26.4 and `laravel-vue-form-builder` 1.29.1).
+`File` shows no current file and a `Files` entry shows its name without a link. A `data:image/` URL shows as a
+thumbnail only, without a link to open it (`tranquil-tools/laravel-form-builder` 1.26.4 and `laravel-vue-form-builder`
+1.29.1).
 
 ### Removing the current file
 

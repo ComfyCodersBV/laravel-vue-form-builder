@@ -87,4 +87,22 @@ describe('file field with a list of current files', () => {
 
         expect(wrapper.find('[data-current-file]').exists()).toBe(false)
     })
+
+    it('shows a data image without a link to it', () => {
+        const wrapper = mount(Form, {
+            props: {
+                schema: schemaWith({
+                    name: 'avatar',
+                    type: 'file',
+                    preview: true,
+                    currentUrl: 'data:image/svg+xml;base64,PHN2Zz48L3N2Zz4=',
+                    currentName: 'avatar.svg',
+                }),
+            },
+        })
+
+        expect(wrapper.find('[data-current-file] img').exists()).toBe(true)
+        expect(wrapper.find('[data-current-file] a').exists()).toBe(false)
+        expect(wrapper.find('[data-current-file]').text()).toContain('avatar.svg')
+    })
 })
