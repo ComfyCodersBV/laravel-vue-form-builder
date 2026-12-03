@@ -63,4 +63,28 @@ describe('file field with a list of current files', () => {
         expect(wrapper.findAll('[data-current-file-item]')).toHaveLength(2)
         expect(wrapper.find('[data-current-file-item] input[type="checkbox"]').exists()).toBe(false)
     })
+
+    it('renders no link for a current file url a browser would run as a script', () => {
+        const wrapper = mount(Form, {
+            props: {
+                schema: schemaWith({
+                    ...attachments,
+                    currentFiles: [{ key: '0', name: 'evil.pdf', url: 'java\tscript:alert(1)' }],
+                }),
+            },
+        })
+
+        expect(wrapper.find('[data-current-file-item] a').exists()).toBe(false)
+        expect(wrapper.find('[data-current-file-item]').text()).toContain('evil.pdf')
+    })
+
+    it('shows no single current file with a script url', () => {
+        const wrapper = mount(Form, {
+            props: {
+                schema: schemaWith({ name: 'avatar', type: 'file', currentUrl: 'javascript:alert(1)', currentName: 'a.png' }),
+            },
+        })
+
+        expect(wrapper.find('[data-current-file]').exists()).toBe(false)
+    })
 })

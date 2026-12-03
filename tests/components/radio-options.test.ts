@@ -58,7 +58,15 @@ describe('radio options with a description and a link', () => {
         [' javascript:alert(1)', false],
         ['data:text/html,x', false],
         ['', false],
-    ])('judges %s as safe: %s', (href, safe) => {
+        ['java\tscript:alert(1)', false],
+        ['java\nscript:alert(1)', false],
+        ['\x0cjavascript:alert(1)', false],
+        ['\x01javascript:alert(1)', false],
+        ['javascript:alert(1)\x00', false],
+        ['\x01\t', false],
+        ['ht\ttps://example.com', true],
+        ['/units\t/1', true],
+    ])('judges %j as safe: %s', (href, safe) => {
         expect(isSafeHref(href)).toBe(safe)
     })
 })

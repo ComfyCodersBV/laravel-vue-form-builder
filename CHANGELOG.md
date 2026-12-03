@@ -2,6 +2,13 @@
 
 All notable changes to `laravel-vue-form-builder` will be documented in this file.
 
+## 1.29.1 - 2026-12-03
+* `isSafeHref()` strips control characters and spaces around a link and tabs and newlines inside it before it checks
+  the scheme, as a browser does. A radio link such as `"java\tscript:alert(1)"` counted as safe and could run
+  JavaScript.
+* A file field renders its current file, and each entry of its list of current files, only as a link when the url
+  passes the same check or is a `data:image/` url. `isSafeFileUrl()` holds that check.
+
 ## 1.29.0 - 2026-11-30
 * A `Submit`, `Button` or `DeleteButton` with an `icon` (sent by `tranquil-tools/laravel-form-builder` 1.26 from
   `->icon('save')` or `buttons.submit_icon` in `config/form-builder.php`) shows that icon before its label, also on the
