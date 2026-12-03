@@ -38,6 +38,7 @@ describe('touch time picker', () => {
     })
 
     afterEach(() => {
+        vi.useRealTimers()
         vi.unstubAllGlobals()
         vi.stubGlobal('ResizeObserver', class {
             observe(): void {}
@@ -93,6 +94,8 @@ describe('touch time picker', () => {
     })
 
     it('hands a picked day over to the time popover on a desktop', async () => {
+        vi.useFakeTimers({ toFake: ['Date'] })
+        vi.setSystemTime(new Date(2026, 10, 15, 12))
         screen(true)
         const wrapper = mount(TouchDatePicker, { attachTo: document.body, props: { enableTime: true } })
 
