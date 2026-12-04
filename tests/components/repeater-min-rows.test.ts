@@ -41,7 +41,7 @@ describe('repeater minimum', () => {
         await nextTick()
 
         expect(wrapper.findAll('[data-repeater-row]')).toHaveLength(0)
-        expect(formOf(wrapper).rows).toBe('')
+        expect(formOf(wrapper).rows).toEqual([])
     })
 
     it('fills the minimum again when the value is emptied', async () => {
@@ -55,4 +55,5 @@ describe('repeater minimum', () => {
         expect(wrapper.findAll('[data-repeater-row]')).toHaveLength(1)
         expect(formOf(wrapper).rows).toEqual([{ name: null, photos: [] }])
     })
+
 })

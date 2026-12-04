@@ -31,7 +31,7 @@ Repeater::make('ingredients')
 ```
 
 Prefer simple input sub-fields (text, number, select, textarea, toggle). The row
-value is a plain object keyed by each sub-field `name`.
+value is a plain object keyed by each sub-field `name`. Without a value or default the repeater starts as `[]`.
 
 ### Inline rows
 
