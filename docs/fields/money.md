@@ -18,7 +18,7 @@ Money::make('price_cents')
 | `->currency(string)` | ISO 4217 code. Defaults to `config('form-builder.money.currency')`, `EUR` out of the box |
 | `->locale(?string)` | Locale for separators and the symbol position (`nl`, `en-US`). Defaults to the form locale |
 | `->decimals(int)` | Minor-unit digits. Follows the currency (`JPY` 0, `KWD` 3, most others 2) |
-| `->minValue(int\|float)` | Lowest amount, in major units: `->minValue(0.5)` validates `min:50` |
+| `->minValue(int\|float)` | Lowest amount, in major units: `->minValue(0.5)` checks against 50 minor units |
 | `->maxValue(int\|float)` | Highest amount, in major units |
 | `->unsigned()` | Shortcut for `->minValue(0)`; the input then refuses a minus sign |
 
@@ -33,11 +33,16 @@ $validated = ProductForm::make()->validate($request);
 $product->price_cents = $validated['price_cents']; // 123450
 ```
 
+The bounds are converted to minor units with the field's final currency and decimals, so the order of `->currency()`,
+`->decimals()`, `->minValue()` and `->maxValue()` does not matter. A bound that is not a whole number of minor units
+rounds inwards: a max rounds down, a min rounds up. The rule checks every amount the `integer` rule accepts (spaces, a
+leading `+`, whole floats). This needs `laravel-form-builder` 1.26.10.
+
 The bounds are checked by a `TranquilTools\FormBuilder\Rules\MoneyBounds` rule whose message names the amount in major
 units with its currency, in the locale of the field (or the app locale): "The price must not be greater than
 €1,000.00." in English, "Prijs mag niet groter zijn dan € 1.000,00." in Dutch. The amount is formatted with PHP's
-`intl` extension when it is installed; without it the package formats `EUR`, `USD`, `GBP` and `JPY` itself and shows
-the ISO code for other currencies. Override the text through the package translations
+`intl` extension when it is installed; without it, or when `intl` refuses the locale, the package formats `EUR`, `USD`,
+`GBP` and `JPY` itself and shows the ISO code for other currencies. Override the text through the package translations
 (`form-builder::validation.money-min` and `money-max`, with `:attribute` and `:amount`).
 
 Before 1.5 the bounds were plain `min:`/`max:` rules in minor units; `getRules()` now holds the rule object instead.
