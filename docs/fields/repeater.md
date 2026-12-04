@@ -108,7 +108,7 @@ example above contributes the following to `Form::rules()`:
 | `->fields(array)`          | Sub-fields rendered in each row                               |
 | `->addActionLabel(string)` | Label for the "add row" button                                |
 | `->itemLabel(string)`      | Singular label for a row (used in headings/actions)           |
-| `->min(int)`               | Minimum number of rows                                        |
+| `->min(int)`               | Minimum number of rows; an empty repeater starts with as many blank rows, and rows can not be removed below it |
 | `->max(int)`               | Maximum number of rows                                        |
 | `->addable(bool)`          | Allow adding rows (default: `true`)                           |
 | `->deletable(bool)`        | Allow removing rows (default: `true`)                         |

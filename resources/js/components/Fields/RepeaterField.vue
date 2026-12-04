@@ -106,6 +106,21 @@ function normalizeToRows(input: any): Record<string, any>[] {
     })
 }
 
+function minimumRows(): Record<string, any>[] {
+    return Array.from({length: Math.max(0, props.min ?? 0)}, () => blankRow())
+}
+
+function rowsFrom(input: any): Record<string, any>[] {
+    const given = normalizeToRows(input)
+
+    return given.length > 0 ? given : minimumRows()
+}
+
+function emitRows() {
+    isInternalUpdate.value = true
+    emit('update:modelValue', rows.value.map((row) => ({...row})))
+}
+
 watch(
     () => props.modelValue,
     (v) => {
@@ -113,19 +128,16 @@ watch(
             isInternalUpdate.value = false
             return
         }
-        rows.value = normalizeToRows(v)
+        rows.value = rowsFrom(v)
     },
     {immediate: true}
 )
 
-watch(
-    rows,
-    () => {
-        isInternalUpdate.value = true
-        emit('update:modelValue', rows.value.map((row) => ({...row})))
-    },
-    {deep: true}
-)
+watch(rows, emitRows, {deep: true})
+
+if (normalizeToRows(props.modelValue).length === 0 && rows.value.length > 0) {
+    emitRows()
+}
 
 // Each row is rendered by FormRenderer, which expects a form-like object
 // exposing `form[fieldName]` and `form.errors`. A per-row proxy maps reads

@@ -1,0 +1,58 @@
+import { mount } from '@vue/test-utils'
+import { describe, expect, it } from 'vitest'
+import { nextTick } from 'vue'
+import Form from '../../resources/js/components/Form.vue'
+
+const schemaWith = (repeater: Record<string, unknown>) => ({
+    schemaVersion: '1.20',
+    id: 'rows',
+    action: '/',
+    method: 'post',
+    defaults: {},
+    fields: [{
+        name: 'rows',
+        type: 'repeater',
+        fields: [{ name: 'name', type: 'text' }, { name: 'photos', type: 'file', multiple: true }],
+        ...repeater,
+    }],
+})
+
+const formOf = (wrapper: ReturnType<typeof mount>): any => (wrapper.vm as any).form
+
+describe('repeater minimum', () => {
+    it('renders min empty rows when the value is empty', async () => {
+        const wrapper = mount(Form, { props: { schema: schemaWith({ min: 2 }) } })
+        await nextTick()
+
+        expect(wrapper.findAll('[data-repeater-row]')).toHaveLength(2)
+        expect(formOf(wrapper).rows).toEqual([{ name: null, photos: [] }, { name: null, photos: [] }])
+    })
+
+    it('keeps the given rows when there are any', async () => {
+        const wrapper = mount(Form, { props: { schema: schemaWith({ min: 2 }), defaults: { rows: [{ name: 'Jane' }] } } })
+        await nextTick()
+
+        expect(wrapper.findAll('[data-repeater-row]')).toHaveLength(1)
+        expect(formOf(wrapper).rows).toEqual([{ name: 'Jane' }])
+    })
+
+    it('renders no rows without a minimum', async () => {
+        const wrapper = mount(Form, { props: { schema: schemaWith({}) } })
+        await nextTick()
+
+        expect(wrapper.findAll('[data-repeater-row]')).toHaveLength(0)
+        expect(formOf(wrapper).rows).toBe('')
+    })
+
+    it('fills the minimum again when the value is emptied', async () => {
+        const wrapper = mount(Form, { props: { schema: schemaWith({ min: 1 }) } })
+        await nextTick()
+
+        formOf(wrapper).rows = []
+        await nextTick()
+        await nextTick()
+
+        expect(wrapper.findAll('[data-repeater-row]')).toHaveLength(1)
+        expect(formOf(wrapper).rows).toEqual([{ name: null, photos: [] }])
+    })
+})

@@ -7,6 +7,10 @@ All notable changes to `laravel-vue-form-builder` will be documented in this fil
   and set it back on the next render, for example after a successful submit emptied the field or when an error came
   in. A browser refuses that with `InvalidStateError: Failed to set the 'value' property on 'HTMLInputElement'`, in a
   form and in a repeater row alike. The field still resets the input to `''` when its value empties.
+* A repeater with `min` renders that many empty rows when its value is empty, on load and after the value is emptied
+  again, for example by a reset. It writes those rows to the form, so what shows is what submits. A form whose
+  repeater starts empty with `min(1)` now holds one blank row from the start, so `isDirty` is `true` before anything
+  is typed. Given rows are kept as they are, also when there are fewer than `min`.
 
 ## 1.29.1 - 2026-12-03
 * `isSafeHref()` strips control characters and spaces around a link and tabs and newlines inside it before it checks
