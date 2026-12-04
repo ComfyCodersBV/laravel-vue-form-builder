@@ -11,7 +11,7 @@ import {ArrowDown, ArrowUp, Plus, Trash2} from '@lucide/vue'
 import FormRenderer from '../FormRenderer.vue'
 import { useFormMessages } from '../../lib/messages'
 import { useFieldId } from '../../lib/field-id'
-import { carriesValue, formFieldsKey } from '../../lib/fields'
+import { carriesValue, flattenFields, formFieldsKey } from '../../lib/fields'
 import { blankRepeaterRow, emptyRowValue, minimumRepeaterRows } from '../../lib/repeater'
 import { DEFAULT_THEME, mergeTheme, themeKey } from '../../lib/theme'
 import RequiredMark from './RequiredMark.vue'
@@ -92,7 +92,7 @@ function normalizeToRows(input: any): Record<string, any>[] {
     }
     return input.map((item) => {
         const row: Record<string, any> = {}
-        for (const field of props.fields) {
+        for (const field of flattenFields(props.fields)) {
             if (field.name && carriesValue(field)) {
                 row[field.name] = item?.[field.name] ?? emptyRowValue(field)
             }

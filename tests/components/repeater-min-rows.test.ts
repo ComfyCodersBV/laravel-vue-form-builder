@@ -114,4 +114,26 @@ describe('repeater minimum', () => {
 
         expect(formOf(wrapper).rows).toEqual([{ name: 'Joe', inner: [{ part: null }, { part: null }] }])
     })
+
+    it('gives the fields of a section in a row their keys', async () => {
+        const wrapper = mount(Form, {
+            props: {
+                schema: schemaWith({
+                    min: 1,
+                    fields: [
+                        { name: 'name', type: 'text' },
+                        { type: 'section', title: 'Contact', fields: [{ name: 'email', type: 'text' }, { name: 'tags', type: 'checkboxes', options: {} }] },
+                    ],
+                }),
+            },
+        })
+        await nextTick()
+
+        expect(formOf(wrapper).rows).toEqual([{ name: null, email: null, tags: [] }])
+
+        await wrapper.find('[data-repeater-row] input[type="text"]').setValue('Jane')
+        await nextTick()
+
+        expect(formOf(wrapper).rows).toEqual([{ name: 'Jane', email: null, tags: [] }])
+    })
 })

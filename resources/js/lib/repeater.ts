@@ -1,5 +1,5 @@
 import type { Field } from '../types/form-builder'
-import { carriesValue, holdsList } from './fields'
+import { carriesValue, flattenFields, holdsList } from './fields'
 
 export function emptyRowValue(field: Field): any {
     if (field.type === 'repeater') {
@@ -12,7 +12,7 @@ export function emptyRowValue(field: Field): any {
 export function blankRepeaterRow(fields: Field[] = []): Record<string, any> {
     const row: Record<string, any> = {}
 
-    for (const field of fields) {
+    for (const field of flattenFields(fields)) {
         if (field.name && carriesValue(field)) {
             row[field.name] = field.default ?? emptyRowValue(field)
         }
@@ -28,7 +28,7 @@ export function minimumRepeaterRows(field: Field): Record<string, any>[] {
 }
 
 function holdsFiles(field: Field): boolean {
-    return (field.fields ?? []).some((subField) => subField.type === 'file' || (subField.type === 'repeater' && holdsFiles(subField)))
+    return flattenFields(field.fields).some((subField) => subField.type === 'file' || (subField.type === 'repeater' && holdsFiles(subField)))
 }
 
 export function withoutPickedFiles(field: Field, value: any): any {
@@ -43,7 +43,7 @@ export function withoutPickedFiles(field: Field, value: any): any {
 
         const cleared: Record<string, any> = { ...row }
 
-        for (const subField of field.fields ?? []) {
+        for (const subField of flattenFields(field.fields)) {
             if (!subField.name || !Object.prototype.hasOwnProperty.call(cleared, subField.name)) {
                 continue
             }

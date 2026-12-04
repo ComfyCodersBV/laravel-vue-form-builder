@@ -100,4 +100,26 @@ describe('file inputs', () => {
         expect(requests).toHaveLength(1)
         expect(formOf(wrapper).rows).toEqual([{ photo: null, scans: [], note: 'kept', parts: [{ drawing: null }] }])
     })
+
+    it('forgets a file picked in a section of a repeater row after a successful submit', async () => {
+        const wrapper = mount(Form, {
+            props: {
+                schema: schemaWith([{
+                    name: 'rows',
+                    type: 'repeater',
+                    fields: [{ type: 'section', fields: [{ name: 'photo', type: 'file' }, { name: 'note', type: 'text' }] }],
+                }]),
+                defaults: { rows: [{ photo: null, note: '' }] },
+                transport: 'http',
+                submitter: async () => {},
+            },
+        })
+
+        formOf(wrapper).rows = [{ photo: new File(['x'], 'a.png', { type: 'image/png' }), note: 'kept' }]
+        await nextTick()
+        await (wrapper.vm as any).submit()
+        await nextTick()
+
+        expect(formOf(wrapper).rows).toEqual([{ photo: null, note: 'kept' }])
+    })
 })

@@ -17,6 +17,9 @@ All notable changes to `laravel-vue-form-builder` will be documented in this fil
 * After a successful submit `<Form>` also forgets the files picked in repeater rows, nested repeaters included: a
   single file goes back to `null`, a multiple one to `[]`. Other row values stay. A repeater without file sub-fields
   keeps its rows as they are. Before this a second submit uploaded the same row files again.
+* The fields of a section inside a repeater row get their key in each row, in a new row and in a given row. Before
+  this a row kept only its direct sub-fields, so the value of a field in such a section was dropped from the row on
+  the next change. Clearing picked files after a submit reaches files in such a section too.
 * The docs describe the rule fixes of `tranquil-tools/laravel-form-builder` 1.26.5: `accept()` on each file of a
   multiple upload, `nullable` on an optional file, an empty rule list for a repeater sub-field without rules, sections
   in repeater rows, normalized rows, `min:`/`max:` rules for the number of rows and labels for the sub-fields of a row.
