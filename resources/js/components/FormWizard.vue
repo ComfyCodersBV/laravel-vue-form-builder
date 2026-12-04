@@ -145,7 +145,7 @@ async function next(): Promise<void> {
     }
 
     const names = visibleValueFields(current.value?.fields ?? [], data.value)
-        .filter((field) => field.type !== 'file' && carriesValue(field))
+        .filter((field) => field.type !== 'file' && field.type !== 'recaptcha' && carriesValue(field))
         .map((field) => field.name as string)
 
     props.form.clearErrors?.(...stepFieldNames(current.value))

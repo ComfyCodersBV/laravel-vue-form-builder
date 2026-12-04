@@ -166,6 +166,19 @@ describe('form with steps', () => {
         expect(formOf(wrapper).errors.day).toBeUndefined()
     })
 
+    it('leaves a reCAPTCHA field out of the step check', async () => {
+        const fetch = vi.fn().mockResolvedValue(precognitionResponse(204))
+        vi.stubGlobal('fetch', fetch)
+        const schema = schemaWith({ validateSteps: true })
+        schema.fields[0].fields.push({ name: 'g-recaptcha-response', type: 'recaptcha', siteKey: 'site-key' })
+        const { wrapper } = wizardForm(schema)
+
+        await clickNext(wrapper)
+
+        expect(fetch.mock.calls[0][1].headers['Precognition-Validate-Only']).toBe('type,day')
+        expect(currentStep(wrapper)).toBe('who')
+    })
+
     it('stays on the step and says so when the server check fails', async () => {
         vi.stubGlobal('fetch', vi.fn().mockResolvedValue(new Response(null, { status: 500 })))
         const { wrapper } = wizardForm(schemaWith({ validateSteps: true }))

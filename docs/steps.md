@@ -112,7 +112,8 @@ Route::resource('bookings', BookingController::class)
 - A `204` with the `Precognition: true` header counts as valid. A `422` shows the errors at the fields and keeps the
   step. Anything else (a `500`, a dropped connection, a `204` without the header) keeps the step and shows "Checking
   this step failed, try again".
-- File fields are left out of the step check and are validated on submit.
+- File and reCAPTCHA fields are left out of the step check and are validated on submit. The reCAPTCHA token is only
+  fetched at the final submit.
 - A form with method `GET` never checks its steps.
 
 ## Slots

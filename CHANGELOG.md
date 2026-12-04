@@ -12,6 +12,9 @@ All notable changes to `laravel-vue-form-builder` will be documented in this fil
   used. Without the reCAPTCHA script, or when Google gives no token within 10 seconds, the form is sent without a
   token and the server rejects it. `RecaptchaField` no longer adds a submit listener to the form, so only `<Form>`
   fetches a token: a `RecaptchaField` in a hand-built `<form>` gets none.
+* A wizard with `validateSteps` leaves a `Recaptcha` field out of the step check (`Precognition-Validate-Only`), as it
+  does a file field. The token only exists at the final submit, and the `recaptcha` rule now fails an empty token, so a
+  `Recaptcha` field on an earlier step kept the user on that step.
 * A `Button` or `DeleteButton` ignores a `deleteUrl` that is no relative URL or `http`, `https`, `mailto` or `tel` URL,
   with the same check as radio links. A `javascript:` or `data:` delete URL sends no `DELETE` request, and confirming
   it only closes the dialog: it does not submit the form or emit `confirm` or the button event. The core leaves
