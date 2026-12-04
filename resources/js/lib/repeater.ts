@@ -2,6 +2,10 @@ import type { Field } from '../types/form-builder'
 import { carriesValue, holdsList } from './fields'
 
 export function emptyRowValue(field: Field): any {
+    if (field.type === 'repeater') {
+        return minimumRepeaterRows(field)
+    }
+
     return holdsList(field) ? [] : null
 }
 

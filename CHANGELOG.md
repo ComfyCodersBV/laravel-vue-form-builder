@@ -10,7 +10,8 @@ All notable changes to `laravel-vue-form-builder` will be documented in this fil
 * A repeater with `min` starts with that many blank rows when its value is empty. `<Form>` puts them in the form's
   defaults, so what shows is what submits, `isDirty` stays `false` until something is typed and a reset brings the
   blank rows back. A repeater whose value is emptied later, outside a reset, shows and writes the blank rows again.
-  Given rows are kept as they are, also when there are fewer than `min`.
+  Given rows are kept as they are, also when there are fewer than `min`. A repeater inside a row gets its `min` blank
+  rows in the row's value too, in a new row and in a given row without that key.
 * A repeater without a value or default starts as `[]` instead of `''`, as checkboxes and multiple fields do. A nested
   repeater in a new row starts as `[]` too.
 * After a successful submit `<Form>` also forgets the files picked in repeater rows, nested repeaters included: a

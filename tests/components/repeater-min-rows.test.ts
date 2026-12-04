@@ -75,4 +75,43 @@ describe('repeater minimum', () => {
         expect(formOf(wrapper).rows).toEqual([{ name: null, photos: [] }, { name: null, photos: [] }])
         expect(wrapper.findAll('[data-repeater-row]')).toHaveLength(2)
     })
+
+    it('seeds the minimum rows of a nested repeater in a new row', async () => {
+        const wrapper = mount(Form, {
+            props: {
+                schema: schemaWith({
+                    fields: [
+                        { name: 'name', type: 'text' },
+                        { name: 'inner', type: 'repeater', min: 2, fields: [{ name: 'part', type: 'text' }] },
+                    ],
+                }),
+            },
+        })
+        await nextTick()
+
+        await wrapper.find('[data-testid="field-rows-add"]').trigger('click')
+        await nextTick()
+
+        expect(formOf(wrapper).rows).toEqual([{ name: null, inner: [{ part: null }, { part: null }] }])
+    })
+
+    it('seeds the minimum rows of a nested repeater in a given row without it', async () => {
+        const wrapper = mount(Form, {
+            props: {
+                schema: schemaWith({
+                    fields: [
+                        { name: 'name', type: 'text' },
+                        { name: 'inner', type: 'repeater', min: 2, fields: [{ name: 'part', type: 'text' }] },
+                    ],
+                }),
+                defaults: { rows: [{ name: 'Jane' }] },
+            },
+        })
+        await nextTick()
+
+        await wrapper.find('[data-repeater-row] input[type="text"]').setValue('Joe')
+        await nextTick()
+
+        expect(formOf(wrapper).rows).toEqual([{ name: 'Joe', inner: [{ part: null }, { part: null }] }])
+    })
 })
