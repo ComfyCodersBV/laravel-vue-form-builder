@@ -173,7 +173,7 @@ function clear(): void {
           :id="props.id"
           variant="outline"
           type="button"
-          :class="['w-full justify-start font-normal tabular-nums', actionClass]"
+          :class="['w-full justify-start rounded-md font-normal tabular-nums', actionClass]"
           :disabled="isLocked"
           :aria-label="`${valueLabel || (props.placeholder ?? messages.pickTime)}${props.label ? `, ${props.label}` : ''}`"
           aria-haspopup="dialog"

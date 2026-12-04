@@ -313,7 +313,7 @@ defineOptions({ inheritAttrs: false })
           :id="props.id"
           variant="outline"
           type="button"
-          :class="['min-w-0 flex-1 justify-start text-left font-normal', actionClass]"
+          :class="['min-w-0 flex-1 justify-start rounded-md text-left font-normal', actionClass]"
           :disabled="isLocked"
           aria-haspopup="dialog"
           data-touch-date
@@ -392,7 +392,7 @@ defineOptions({ inheritAttrs: false })
         <Button
           variant="outline"
           type="button"
-          :class="['shrink-0 justify-start font-normal tabular-nums', actionClass, anchored ? 'w-24' : 'w-32']"
+          :class="['shrink-0 justify-start rounded-md font-normal tabular-nums', actionClass, anchored ? 'w-24' : 'w-32']"
           :disabled="isLocked"
           :aria-label="`${messages.pickTime}${timeLabel ? `: ${timeLabel}` : ''}`"
           aria-haspopup="dialog"

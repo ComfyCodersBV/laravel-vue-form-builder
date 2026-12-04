@@ -56,6 +56,21 @@ This makes the theme a tool for adjusting the defaults. To discard them entirely
 > `->theme(['wrapper' => '...'])` to add to the wrapper instead. Classes for the control itself go
 > through `->inputClass('...')`, see [Common options](fields/common-options.md#css-classes).
 
+## Buttons
+
+Buttons, such as submit, wizard steps and repeater actions, round their corners with the CSS
+variable `--button-radius`, and fall back to the theme's `--radius-md` when it is not set. Controls
+that look like a field (the select, date and time pickers and the number stepper) keep the field
+shape. Set it in your stylesheet to give the buttons of a form the shape of your application's buttons:
+
+```css
+:root {
+    --button-radius: 9999px;
+}
+```
+
+`laravel-vue-table-builder` reads the same variable, so tables and forms stay alike.
+
 ## Replacing a field entirely
 
 `<Form>` accepts a slot per field name, and per field type as a broad stroke. A slot named after a
