@@ -7,10 +7,10 @@ All notable changes to `laravel-vue-form-builder` will be documented in this fil
   and set it back on the next render, for example after a successful submit emptied the field or when an error came
   in. A browser refuses that with `InvalidStateError: Failed to set the 'value' property on 'HTMLInputElement'`, in a
   form and in a repeater row alike. The field still resets the input to `''` when its value empties.
-* A repeater with `min` renders that many empty rows when its value is empty, on load and after the value is emptied
-  again, for example by a reset. It writes those rows to the form, so what shows is what submits. A form whose
-  repeater starts empty with `min(1)` now holds one blank row from the start, so `isDirty` is `true` before anything
-  is typed. Given rows are kept as they are, also when there are fewer than `min`.
+* A repeater with `min` starts with that many blank rows when its value is empty. `<Form>` puts them in the form's
+  defaults, so what shows is what submits, `isDirty` stays `false` until something is typed and a reset brings the
+  blank rows back. A repeater whose value is emptied later, outside a reset, shows and writes the blank rows again.
+  Given rows are kept as they are, also when there are fewer than `min`.
 * A repeater without a value or default starts as `[]` instead of `''`, as checkboxes and multiple fields do. A nested
   repeater in a new row starts as `[]` too.
 * The docs describe the rule fixes of `tranquil-tools/laravel-form-builder` 1.26.5: `accept()` on each file of a

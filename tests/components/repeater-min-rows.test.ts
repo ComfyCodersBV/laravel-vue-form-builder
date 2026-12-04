@@ -56,4 +56,23 @@ describe('repeater minimum', () => {
         expect(formOf(wrapper).rows).toEqual([{ name: null, photos: [] }])
     })
 
+    it('stays clean on load and after a reset', async () => {
+        const wrapper = mount(Form, { props: { schema: schemaWith({ min: 2 }) } })
+        await nextTick()
+
+        expect(formOf(wrapper).isDirty).toBe(false)
+
+        formOf(wrapper).rows[0].name = 'Jane'
+        await nextTick()
+
+        expect(formOf(wrapper).isDirty).toBe(true)
+
+        formOf(wrapper).reset()
+        await nextTick()
+        await nextTick()
+
+        expect(formOf(wrapper).isDirty).toBe(false)
+        expect(formOf(wrapper).rows).toEqual([{ name: null, photos: [] }, { name: null, photos: [] }])
+        expect(wrapper.findAll('[data-repeater-row]')).toHaveLength(2)
+    })
 })
