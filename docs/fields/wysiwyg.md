@@ -196,7 +196,9 @@ Wysiwyg::make('summary')
     ])
 ```
 
-Options passed to `->options()` replace the defaults from the config file for this field instance.
+Options passed to `->options()` replace the defaults from the config file for this field instance, whether you call it
+before or after `->editor()`. Switching with `->editor()` loads the config options of that editor, unless `->options()`
+was set. Needs `tranquil-tools/laravel-form-builder` 1.26.11.
 
 To set global defaults for all `Wysiwyg` fields, publish and edit the config file:
 

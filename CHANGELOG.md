@@ -2,6 +2,9 @@
 
 All notable changes to `laravel-vue-form-builder` will be documented in this file.
 
+## 1.30.5 - 2026-12-04
+* Document that `Wysiwyg` `->editor()` loads the config options of the chosen editor unless `->options()` was set, in either call order, that an editor without a config entry sends no options, and that an entry without options gives an empty array. Needs `tranquil-tools/laravel-form-builder` 1.26.11.
+
 ## 1.30.4 - 2026-12-04
 * Document how `Money` `->minValue()` and `->maxValue()` convert to minor units with the field's final currency and decimals whatever the order of calls, that bounds round inwards, that the bounds rule checks every amount the `integer` rule accepts, and that the message falls back to plain formatting when `intl` refuses the locale. Needs `tranquil-tools/laravel-form-builder` 1.26.10.
 
