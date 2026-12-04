@@ -2,6 +2,9 @@
 
 All notable changes to `laravel-vue-form-builder` will be documented in this file.
 
+## 1.30.2 - 2026-12-04
+* Document that `->validateBounds()` compares a bound with a time in the field's timezone (the application timezone when the field has none), that a value that is not a date fails with the "must be a valid date" message, and that a repeated time `->min()` or `->max()` replaces the earlier bound.
+
 ## 1.30.1 - 2026-12-04
 * Update npm dev dependencies for security advisories.
 
