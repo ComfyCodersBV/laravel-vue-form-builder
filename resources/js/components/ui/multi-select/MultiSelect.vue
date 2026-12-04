@@ -132,7 +132,7 @@ defineOptions({ inheritAttrs: false })
     <PopoverContent align="start" :style="{ width: contentWidth }" class="p-2">
       <div ref="searchWrapper" class="flex items-center gap-2 pb-2 border-b">
         <Input v-model="query" :placeholder="messages.search" class="h-8" />
-        <Button type="button" variant="outline" size="sm" @click="clearAll" :disabled="!selected.length">{{ messages.clearAll }}</Button>
+        <Button type="button" variant="outline" size="sm" class="rounded-md" @click="clearAll" :disabled="!selected.length">{{ messages.clearAll }}</Button>
       </div>
       <div class="max-h-64 overflow-auto pt-2">
         <div

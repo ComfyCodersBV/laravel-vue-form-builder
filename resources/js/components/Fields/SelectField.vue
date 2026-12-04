@@ -376,7 +376,7 @@ const inputId = useFieldId(() => props.name);
                             variant="outline"
                             :id="inputId"
                             :disabled="props.disabled || props.readonly"
-                            :class="cn('w-full min-w-0 justify-between font-normal', props.inputClassName)"
+                            :class="cn('w-full min-w-0 justify-between rounded-md font-normal', props.inputClassName)"
                         >
                             <span class="truncate" :class="{ 'mr-8': isClearable }">
                                 <OptionContent v-if="selectedOption" :option="selectedOption" :code-width="triggerCodeWidth" :html="!isRemote" />
