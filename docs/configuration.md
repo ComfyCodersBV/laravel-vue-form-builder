@@ -145,7 +145,10 @@ Customize the Quill toolbar and modules under `editors.quill.options`:
 ],
 ```
 
-Any options set here are loaded as defaults when a `Wysiwyg` field is instantiated. You can override them per-field with `->options([...])`.
+The options of an editor are loaded as defaults for a `Wysiwyg` field that uses that editor, the default editor or the one
+chosen with `->editor()`. An editor without a config entry sends no options, and an entry without `options` gives `[]`.
+You can override them per-field with `->options([...])`, in either call order. Needs `tranquil-tools/laravel-form-builder`
+1.26.11.
 
 ### Textarea fallback editor
 
