@@ -203,6 +203,11 @@ DeleteButton::make()
     ->cancelLabel('Keep my account')
 ```
 
+A delete URL gets the same check as a radio link: a relative URL or an `http`, `https`, `mailto` or `tel` URL. Any
+other URL, such as `javascript:` or `data:`, is left out by the core and ignored by the renderer, so the button sends no
+`DELETE` request (`tranquil-tools/laravel-form-builder` 1.26.6 and `laravel-vue-form-builder` 1.29.3). This holds for
+`->deleteUrl()` on a `Button` as well.
+
 ---
 
 ## Shared methods

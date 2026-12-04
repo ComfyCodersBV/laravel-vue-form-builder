@@ -21,6 +21,13 @@ submitting it, use a [Display](display.md) field.
 
 Integrates [Google reCAPTCHA v3](https://developers.google.com/recaptcha/docs/v3) into the form. The field renders invisibly, obtains a token from Google's API, and includes it in the form submission. A custom `recaptcha` validation rule verifies the token server-side.
 
+`<Form>` asks Google for a fresh token on every submit and sends the form once that token is in. This holds for the
+Inertia transport and `transport="http"`, for the submit button and for `submit()` from a template ref, and also for a
+`Recaptcha` field on an earlier step of a wizard. A second submit while the token is on its way sends nothing extra. A
+field hidden by a condition gets no token. When the reCAPTCHA script is not loaded, or Google gives no token within
+10 seconds, the form is sent without a token and the server rejects it. Only `<Form>` fetches the token: the field on
+its own, in a hand-built `<form>`, does not. Load the script with `{{ FormBuilder::recaptchaJs() }}` in your layout.
+
 ```php
 use TranquilTools\FormBuilder\Fields\Recaptcha;
 
@@ -55,6 +62,12 @@ recaptcha:{action},{min_score}
 ```
 
 Example: `recaptcha:contact_form,0.7`
+
+The rule is implicit: a request without a token, or with an empty one, fails with "The reCAPTCHA verification failed".
+It also fails when Google rejects the token, the action differs, the score is below the minimum, or Google's answer
+cannot be read. Without a `RECAPTCHA_SECRET_KEY` every submit fails with "reCAPTCHA is not properly configured". The
+message is translated in the locale of the request, and a `validation.recaptcha` line or a custom message for the field
+still wins (`tranquil-tools/laravel-form-builder` 1.26.6).
 
 ### Disabling in tests
 

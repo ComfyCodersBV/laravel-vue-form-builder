@@ -2,6 +2,26 @@
 
 All notable changes to `laravel-vue-form-builder` will be documented in this file.
 
+## 1.29.3 - 2026-12-04
+* The first submit of a form with a `Recaptcha` field no longer fails with "The reCAPTCHA verification failed".
+  `<Form>` sent the form before the field's own submit listener had its token, so the request carried an empty
+  `g-recaptcha-response`. `<Form>` now asks a fresh token for each visible `Recaptcha` field and sends the form once the
+  tokens are in, with the Inertia transport and `transport="http"`, from the submit button, `submit()` on a template ref
+  and `submitOnChange`. A second submit while a token is on its way returns the same pending submit and sends nothing
+  extra. A field on an earlier wizard step gets its token too, and `fieldOverrides` for `siteKey` and `action` are
+  used. Without the reCAPTCHA script, or when Google gives no token within 10 seconds, the form is sent without a
+  token and the server rejects it. `RecaptchaField` no longer adds a submit listener to the form, so only `<Form>`
+  fetches a token: a `RecaptchaField` in a hand-built `<form>` gets none.
+* A wizard with `validateSteps` leaves a `Recaptcha` field out of the step check (`Precognition-Validate-Only`), as it
+  does a file field. The token only exists at the final submit, and the `recaptcha` rule now fails an empty token, so a
+  `Recaptcha` field on an earlier step kept the user on that step.
+* A `Button` or `DeleteButton` ignores a `deleteUrl` that is no relative URL or `http`, `https`, `mailto` or `tel` URL,
+  with the same check as radio links. A `javascript:` or `data:` delete URL sends no `DELETE` request, and confirming
+  it only closes the dialog: it does not submit the form or emit `confirm` or the button event. The core leaves
+  such a URL out of the schema from `tranquil-tools/laravel-form-builder` 1.26.6, the renderer now ignores it as well.
+* The reCAPTCHA docs say that a missing or empty token fails, and which message shows when the secret key is missing,
+  as `tranquil-tools/laravel-form-builder` 1.26.6 validates it.
+
 ## 1.29.2 - 2026-12-04
 * A file input no longer binds `value`. The shared `Input` kept the browser's `C:\fakepath\...` name of a picked file
   and set it back on the next render, for example after a successful submit emptied the field or when an error came

@@ -19,6 +19,7 @@ import { validatePrecognitively } from '../lib/precognition'
 import { forgetRemembered, rememberedFieldNames, rememberKey, takeRemembered, writeRemembered } from '../lib/remember'
 import { readStepParam, useStepParamWriter } from '../lib/step-param'
 import { carriesFiles, useHttpForm, type HttpFormErrorAdapter, type HttpFormSubmitter } from '../composables/useHttpForm'
+import { useRecaptcha } from '../composables/useRecaptcha'
 
 type FormMethod = 'get' | 'post' | 'put' | 'patch' | 'delete'
 
@@ -343,7 +344,57 @@ function successHandler(options: Record<string, any> | undefined): (...args: any
     }
 }
 
+const RECAPTCHA_TIMEOUT = 10000
+
+function tokenWithin(request: Promise<string | null>): Promise<string | null> {
+    let timer: ReturnType<typeof setTimeout> | undefined
+
+    const timeout = new Promise<null>((resolve) => {
+        timer = setTimeout(() => resolve(null), RECAPTCHA_TIMEOUT)
+    })
+
+    return Promise.race([request, timeout]).finally(() => clearTimeout(timer))
+}
+
+async function fetchRecaptchaToken(field: Field): Promise<void> {
+    const name = field.name as string
+    const merged: Record<string, any> = { ...field, ...(props.fieldOverrides?.[name] ?? {}) }
+    const recaptcha = useRecaptcha({ siteKey: merged.siteKey ?? '', action: merged.action ?? 'submit' })
+
+    if (!recaptcha.isLoaded()) {
+        return
+    }
+
+    const token = await tokenWithin(recaptcha.execute())
+
+    if (token) {
+        form[name] = token
+    }
+}
+
+let pendingTokens: Promise<unknown> | null = null
+
 const submitForm = () => {
+    const visibleRecaptchas = [...visibleFields.value].filter((field: Field) => field?.type === 'recaptcha' && typeof field.name === 'string' && field.name !== '')
+
+    if (visibleRecaptchas.length === 0) {
+        return sendForm()
+    }
+
+    if (pendingTokens) {
+        return pendingTokens
+    }
+
+    pendingTokens = Promise.all(visibleRecaptchas.map(fetchRecaptchaToken))
+        .then(sendForm)
+        .finally(() => {
+            pendingTokens = null
+        })
+
+    return pendingTokens
+}
+
+const sendForm = () => {
     const method = resolvedMethod()
     const action = props.action ?? props.schema.action
     const options: Record<string, any> = {
