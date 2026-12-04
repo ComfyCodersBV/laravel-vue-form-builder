@@ -166,4 +166,27 @@ describe('reCAPTCHA token before submit', () => {
         expect(submitter).toHaveBeenCalledTimes(1)
         expect((submitter.mock.calls[0] as any)[0].data['g-recaptcha-response']).toBe('')
     })
+
+    it('sends the form without a token when reCAPTCHA does not answer in time', async () => {
+        vi.useFakeTimers()
+        execute.mockImplementationOnce(() => new Promise<string>(() => undefined))
+        const submitter = vi.fn(() => Promise.resolve({}))
+        const wrapper = mount(Form, {
+            props: { schema: schemaWith(fields), transport: 'http', submitter },
+            attachTo: document.body,
+        })
+
+        await wrapper.get('form').trigger('submit')
+        await vi.advanceTimersByTimeAsync(10000)
+        vi.useRealTimers()
+        await flushPromises()
+
+        expect(submitter).toHaveBeenCalledTimes(1)
+        expect((submitter.mock.calls[0] as any)[0].data['g-recaptcha-response']).toBe('')
+
+        await wrapper.get('form').trigger('submit')
+        await settle()
+
+        expect(submitter).toHaveBeenCalledTimes(2)
+    })
 })

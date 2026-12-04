@@ -24,8 +24,9 @@ Integrates [Google reCAPTCHA v3](https://developers.google.com/recaptcha/docs/v3
 `<Form>` asks Google for a fresh token on every submit and sends the form once that token is in. This holds for the
 Inertia transport and `transport="http"`, for the submit button and for `submit()` from a template ref, and also for a
 `Recaptcha` field on an earlier step of a wizard. A second submit while the token is on its way sends nothing extra. A
-field hidden by a condition gets no token. When the reCAPTCHA script is not loaded, the form is sent without a token
-and the server rejects it. Load the script with `{{ FormBuilder::recaptchaJs() }}` in your layout.
+field hidden by a condition gets no token. When the reCAPTCHA script is not loaded, or Google gives no token within
+10 seconds, the form is sent without a token and the server rejects it. Only `<Form>` fetches the token: the field on
+its own, in a hand-built `<form>`, does not. Load the script with `{{ FormBuilder::recaptchaJs() }}` in your layout.
 
 ```php
 use TranquilTools\FormBuilder\Fields\Recaptcha;

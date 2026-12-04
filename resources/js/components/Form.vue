@@ -344,7 +344,14 @@ function successHandler(options: Record<string, any> | undefined): (...args: any
     }
 }
 
-const recaptchaFields = fields.filter((field: Field) => field?.type === 'recaptcha' && typeof field.name === 'string' && field.name !== '')
+const RECAPTCHA_TIMEOUT = 10000
+
+function tokenWithin(request: Promise<string | null>): Promise<string | null> {
+    return Promise.race([
+        request,
+        new Promise<null>((resolve) => setTimeout(() => resolve(null), RECAPTCHA_TIMEOUT)),
+    ])
+}
 
 async function fetchRecaptchaToken(field: Field): Promise<void> {
     const name = field.name as string
@@ -355,7 +362,7 @@ async function fetchRecaptchaToken(field: Field): Promise<void> {
         return
     }
 
-    const token = await recaptcha.execute()
+    const token = await tokenWithin(recaptcha.execute())
 
     if (token) {
         form[name] = token
@@ -365,7 +372,7 @@ async function fetchRecaptchaToken(field: Field): Promise<void> {
 let pendingTokens: Promise<unknown> | null = null
 
 const submitForm = () => {
-    const visibleRecaptchas = recaptchaFields.filter((field: Field) => visibleFields.value.has(field))
+    const visibleRecaptchas = [...visibleFields.value].filter((field: Field) => field?.type === 'recaptcha' && typeof field.name === 'string' && field.name !== '')
 
     if (visibleRecaptchas.length === 0) {
         return sendForm()

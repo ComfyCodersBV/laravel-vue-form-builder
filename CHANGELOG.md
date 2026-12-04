@@ -9,8 +9,9 @@ All notable changes to `laravel-vue-form-builder` will be documented in this fil
   tokens are in, with the Inertia transport and `transport="http"`, from the submit button, `submit()` on a template ref
   and `submitOnChange`. A second submit while a token is on its way returns the same pending submit and sends nothing
   extra. A field on an earlier wizard step gets its token too, and `fieldOverrides` for `siteKey` and `action` are
-  used. Without the reCAPTCHA script the form is sent as before, without a token. `RecaptchaField` no longer adds a
-  submit listener to the form.
+  used. Without the reCAPTCHA script, or when Google gives no token within 10 seconds, the form is sent without a
+  token and the server rejects it. `RecaptchaField` no longer adds a submit listener to the form, so only `<Form>`
+  fetches a token: a `RecaptchaField` in a hand-built `<form>` gets none.
 * A `Button` or `DeleteButton` ignores a `deleteUrl` that is no relative URL or `http`, `https`, `mailto` or `tel` URL,
   with the same check as radio links. A `javascript:` or `data:` delete URL sends no `DELETE` request. The core leaves
   such a URL out of the schema from `tranquil-tools/laravel-form-builder` 1.26.6, the renderer now ignores it as well.
