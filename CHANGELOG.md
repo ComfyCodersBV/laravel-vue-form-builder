@@ -13,6 +13,9 @@ All notable changes to `laravel-vue-form-builder` will be documented in this fil
   Given rows are kept as they are, also when there are fewer than `min`.
 * A repeater without a value or default starts as `[]` instead of `''`, as checkboxes and multiple fields do. A nested
   repeater in a new row starts as `[]` too.
+* After a successful submit `<Form>` also forgets the files picked in repeater rows, nested repeaters included: a
+  single file goes back to `null`, a multiple one to `[]`. Other row values stay. A repeater without file sub-fields
+  keeps its rows as they are. Before this a second submit uploaded the same row files again.
 * The docs describe the rule fixes of `tranquil-tools/laravel-form-builder` 1.26.5: `accept()` on each file of a
   multiple upload, `nullable` on an optional file, an empty rule list for a repeater sub-field without rules, sections
   in repeater rows and normalized rows.

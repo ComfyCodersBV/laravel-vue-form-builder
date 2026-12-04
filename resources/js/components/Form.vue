@@ -10,7 +10,7 @@ import { conditionData, formValues, visibleValueFields, withoutHiddenValues } fr
 import { carriesValue, flattenFields, formFieldsKey, holdsList } from '../lib/fields'
 import { messagesKey, resolveLocale, resolveMessages, type FormMessages } from '../lib/messages'
 import { assertSupportedSchemaVersion } from '../lib/schema-version'
-import { minimumRepeaterRows } from '../lib/repeater'
+import { minimumRepeaterRows, withoutPickedFiles } from '../lib/repeater'
 import { normalizeTags } from '../lib/tags'
 import { DEFAULT_THEME, mergeTheme, themeKey } from '../lib/theme'
 import { columnsKey, layoutKey, normalizeColumns, type FormColumns, type FormLayout } from '../lib/layout'
@@ -298,6 +298,10 @@ function clearFiles(): void {
     fields.forEach((field: any) => {
         if (field?.name && field.type === 'file') {
             form[field.name] = emptyFileValue(field)
+        }
+
+        if (field?.name && field.type === 'repeater') {
+            form[field.name] = withoutPickedFiles(field, form[field.name])
         }
 
         if (field?.removeFlag) {

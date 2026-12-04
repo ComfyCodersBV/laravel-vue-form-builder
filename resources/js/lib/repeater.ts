@@ -22,3 +22,37 @@ export function minimumRepeaterRows(field: Field): Record<string, any>[] {
 
     return Array.from({ length: Number.isFinite(min) ? Math.max(0, min) : 0 }, () => blankRepeaterRow(field.fields))
 }
+
+function holdsFiles(field: Field): boolean {
+    return (field.fields ?? []).some((subField) => subField.type === 'file' || (subField.type === 'repeater' && holdsFiles(subField)))
+}
+
+export function withoutPickedFiles(field: Field, value: any): any {
+    if (!Array.isArray(value) || !holdsFiles(field)) {
+        return value
+    }
+
+    return value.map((row) => {
+        if (row === null || typeof row !== 'object' || Array.isArray(row)) {
+            return row
+        }
+
+        const cleared: Record<string, any> = { ...row }
+
+        for (const subField of field.fields ?? []) {
+            if (!subField.name || !Object.prototype.hasOwnProperty.call(cleared, subField.name)) {
+                continue
+            }
+
+            if (subField.type === 'file') {
+                cleared[subField.name] = emptyRowValue(subField)
+            }
+
+            if (subField.type === 'repeater') {
+                cleared[subField.name] = withoutPickedFiles(subField, cleared[subField.name])
+            }
+        }
+
+        return cleared
+    })
+}

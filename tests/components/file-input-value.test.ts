@@ -2,6 +2,7 @@ import { mount } from '@vue/test-utils'
 import { describe, expect, it } from 'vitest'
 import { nextTick } from 'vue'
 import Form from '../../resources/js/components/Form.vue'
+import type { HttpFormRequest } from '../../resources/js/composables/useHttpForm'
 
 const schemaWith = (fields: Record<string, unknown>[]) => ({
     schemaVersion: '1.20',
@@ -66,5 +67,37 @@ describe('file inputs', () => {
         await nextTick()
 
         expect(input.value).toBe('')
+    })
+
+    it('forgets the files picked in repeater rows after a successful submit', async () => {
+        const requests: HttpFormRequest[] = []
+        const wrapper = mount(Form, {
+            props: {
+                schema: schemaWith([{
+                    name: 'rows',
+                    type: 'repeater',
+                    fields: [
+                        { name: 'photo', type: 'file' },
+                        { name: 'scans', type: 'file', multiple: true },
+                        { name: 'note', type: 'text' },
+                        { name: 'parts', type: 'repeater', fields: [{ name: 'drawing', type: 'file' }] },
+                    ],
+                }]),
+                defaults: { rows: [{ photo: null, scans: [], note: '', parts: [{ drawing: null }] }] },
+                transport: 'http',
+                submitter: async (request: HttpFormRequest) => {
+                    requests.push(request)
+                },
+            },
+        })
+        const picked = new File(['x'], 'a.png', { type: 'image/png' })
+
+        formOf(wrapper).rows = [{ photo: picked, scans: [picked], note: 'kept', parts: [{ drawing: picked }] }]
+        await nextTick()
+        await (wrapper.vm as any).submit()
+        await nextTick()
+
+        expect(requests).toHaveLength(1)
+        expect(formOf(wrapper).rows).toEqual([{ photo: null, scans: [], note: 'kept', parts: [{ drawing: null }] }])
     })
 })
