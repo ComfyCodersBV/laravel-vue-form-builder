@@ -2,6 +2,9 @@
 
 All notable changes to `laravel-vue-form-builder` will be documented in this file.
 
+## 1.30.3 - 2026-12-04
+* Document how a select reads an option row's value (the `optionValue` key, then `value`, then the map key of a keyed list, also for disabled and dependent options) and that a separate radio keeps `->value(false)` while `->disabled(false)` leaves it enabled. Needs `tranquil-tools/laravel-form-builder` 1.26.9.
+
 ## 1.30.2 - 2026-12-04
 * Document that `->validateBounds()` compares a bound with a time in the field's timezone (the application timezone when the field has none), that a value that is not a date fails with the "must be a valid date" message, and that a repeated time `->min()` or `->max()` replaces the earlier bound.
 
