@@ -446,7 +446,8 @@ Radio::make('plan')->options([
 
 Separate radios take `->description('...')` and `->link($href, $label)`.
 
-A separate radio keeps `->value(false)`, and `->disabled(false)` leaves it enabled (needs `tranquil-tools/laravel-form-builder` 1.26.9 or newer).
+A separate radio keeps `->value(false)`, and `->disabled(false)` leaves it enabled (needs
+`tranquil-tools/laravel-form-builder` 1.26.9 or newer).
 
 A link opens in the same tab. Give an option a `target` to open it elsewhere, pass one as the third argument of
 `->link()`, or open every link of the field in a new tab with `->openLinksInNewTab()` (an option with its own `target`
