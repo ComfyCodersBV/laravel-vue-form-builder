@@ -347,10 +347,13 @@ function successHandler(options: Record<string, any> | undefined): (...args: any
 const RECAPTCHA_TIMEOUT = 10000
 
 function tokenWithin(request: Promise<string | null>): Promise<string | null> {
-    return Promise.race([
-        request,
-        new Promise<null>((resolve) => setTimeout(() => resolve(null), RECAPTCHA_TIMEOUT)),
-    ])
+    let timer: ReturnType<typeof setTimeout> | undefined
+
+    const timeout = new Promise<null>((resolve) => {
+        timer = setTimeout(() => resolve(null), RECAPTCHA_TIMEOUT)
+    })
+
+    return Promise.race([request, timeout]).finally(() => clearTimeout(timer))
 }
 
 async function fetchRecaptchaToken(field: Field): Promise<void> {

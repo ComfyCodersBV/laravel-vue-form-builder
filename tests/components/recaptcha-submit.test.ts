@@ -189,4 +189,22 @@ describe('reCAPTCHA token before submit', () => {
 
         expect(submitter).toHaveBeenCalledTimes(2)
     })
+
+    it('clears the token timeout once the token is in', async () => {
+        vi.useFakeTimers()
+        const submitter = vi.fn(() => Promise.resolve({}))
+        const wrapper = mount(Form, {
+            props: { schema: schemaWith(fields), transport: 'http', submitter },
+            attachTo: document.body,
+        })
+
+        await wrapper.get('form').trigger('submit')
+        await vi.advanceTimersByTimeAsync(5)
+        await vi.advanceTimersByTimeAsync(2000)
+        const pendingTimers = vi.getTimerCount()
+        vi.useRealTimers()
+
+        expect(submitter).toHaveBeenCalledTimes(1)
+        expect(pendingTimers).toBe(0)
+    })
 })
