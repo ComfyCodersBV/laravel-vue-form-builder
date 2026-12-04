@@ -2,6 +2,19 @@
 
 All notable changes to `laravel-vue-form-builder` will be documented in this file.
 
+## 1.29.4 - 2026-12-04
+* The installer adds the `tsconfig.json` paths when a string in the file ends in an escaped backslash, such as
+  `"./js\\"`. The `paths` block looked unclosed, so the paths were not added and the "Add them manually" warning showed
+  on a valid file.
+* A block comment in `tsconfig.json` that opens with `/*/` is no longer taken as closed right away. With
+  `/*/ "paths": {} */` above `compilerOptions`, the installer wrote the paths inside the comment, so `compilerOptions`
+  got none.
+* The installer writes the new Vite config lines with the line endings of the file. A `vite.config` with CRLF line
+  endings got the alias and `fileURLToPath` import lines with LF endings, and the import landed above the first import
+  instead of after the last one.
+* The installer writes the new `tsconfig.json` lines with the line endings of the file. A `tsconfig.json` with CRLF
+  line endings got the `paths` lines with LF endings.
+
 ## 1.29.3 - 2026-12-04
 * The first submit of a form with a `Recaptcha` field no longer fails with "The reCAPTCHA verification failed".
   `<Form>` sent the form before the field's own submit listener had its token, so the request carried an empty

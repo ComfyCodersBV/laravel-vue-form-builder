@@ -122,3 +122,98 @@ it('detects the pages directory of the application', function (string $directory
     'pages',
     'Pages',
 ]);
+
+it('adds the paths when a tsconfig.json string ends in an escaped backslash', function () {
+    file_put_contents($this->sandbox.'/vite.config.ts', "export default {};\n");
+    file_put_contents($this->sandbox.'/tsconfig.json', <<<'JSON'
+{
+    "compilerOptions": {
+        "paths": {
+            "@/*": ["./js\\"]
+        }
+    }
+}
+JSON);
+
+    $this->artisan('mailbox:install')
+        ->expectsOutputToContain('tsconfig.json paths added: @mailbox/*.')
+        ->assertSuccessful();
+
+    expect(json_decode((string) file_get_contents($this->sandbox.'/tsconfig.json'), true))
+        ->toBe([
+            'compilerOptions' => [
+                'paths' => [
+                    '@/*' => [
+                        './js\\',
+                    ],
+                    '@mailbox/*' => [
+                        './vendor/j87/laravel-vue-mailbox/resources/js/*',
+                    ],
+                ],
+            ],
+        ]);
+});
+
+it('adds the paths to compilerOptions when a block comment opens with a slash', function () {
+    file_put_contents($this->sandbox.'/vite.config.ts', "export default {};\n");
+    file_put_contents($this->sandbox.'/tsconfig.json', <<<'JSON'
+{
+    /*/ "paths": {} */
+    "compilerOptions": {
+        "strict": true
+    }
+}
+JSON);
+
+    $this->artisan('mailbox:install')
+        ->expectsOutputToContain('tsconfig.json paths added: @mailbox/*.')
+        ->assertSuccessful();
+
+    expect(file_get_contents($this->sandbox.'/tsconfig.json'))
+        ->toContain('/*/ "paths": {} */')
+        ->toContain(<<<'JSON'
+    "compilerOptions": {
+        "paths": {
+            "@mailbox/*": [
+                "./vendor/j87/laravel-vue-mailbox/resources/js/*"
+            ]
+        },
+        "strict": true
+JSON);
+});
+
+it('keeps the CRLF line endings of the vite config', function () {
+    file_put_contents(
+        $this->sandbox.'/vite.config.ts',
+        "import { defineConfig } from 'vite';\r\n\r\nexport default defineConfig({\r\n    resolve: {\r\n        alias: {\r\n            '@': '/resources/js',\r\n        },\r\n    },\r\n});\r\n",
+    );
+
+    $this->artisan('mailbox:install')
+        ->expectsOutputToContain('Vite aliases added to vite.config.ts: @mailbox.')
+        ->assertSuccessful();
+
+    $vite = (string) file_get_contents($this->sandbox.'/vite.config.ts');
+
+    expect($vite)
+        ->toContain("import { fileURLToPath } from 'node:url';\r\n")
+        ->toContain("'@mailbox': fileURLToPath(\r\n")
+        ->and(preg_match('/(?<!\r)\n/', $vite))->toBe(0);
+});
+
+it('keeps the CRLF line endings of tsconfig.json', function () {
+    file_put_contents($this->sandbox.'/vite.config.ts', "export default {};\n");
+    file_put_contents(
+        $this->sandbox.'/tsconfig.json',
+        "{\r\n    \"compilerOptions\": {\r\n        \"paths\": {\r\n            \"@/*\": [\"./resources/js/*\"]\r\n        }\r\n    }\r\n}\r\n",
+    );
+
+    $this->artisan('mailbox:install')
+        ->expectsOutputToContain('tsconfig.json paths added: @mailbox/*.')
+        ->assertSuccessful();
+
+    $tsConfig = (string) file_get_contents($this->sandbox.'/tsconfig.json');
+
+    expect($tsConfig)
+        ->toContain("\"@mailbox/*\": [\r\n")
+        ->and(preg_match('/(?<!\r)\n/', $tsConfig))->toBe(0);
+});
