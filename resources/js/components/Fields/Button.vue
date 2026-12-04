@@ -86,6 +86,8 @@ const deleting = ref(false)
 
 const deleteUrl = computed(() => isSafeHref(props.deleteUrl) ? props.deleteUrl : undefined)
 
+const blockedDeleteUrl = computed(() => typeof props.deleteUrl === 'string' && props.deleteUrl !== '' && !deleteUrl.value)
+
 const waitsForRequest = computed(() => {
     if (deleteUrl.value) {
         return deleting.value || props.form?.processing === true
@@ -113,6 +115,10 @@ const isDisabled = computed(() => {
 const emitButtonEvent = inject(buttonEventKey, undefined)
 
 function announce(): void {
+    if (blockedDeleteUrl.value) {
+        return
+    }
+
     if (props.emit && props.type !== 'submit' && !deleteUrl.value) {
         emitButtonEvent?.(props.emit, props.name, props.form)
     }
@@ -122,6 +128,12 @@ const showDialog = ref(false)
 const hiddenSubmit = ref<HTMLButtonElement | null>(null)
 
 function handleConfirmAction() {
+    if (blockedDeleteUrl.value) {
+        showDialog.value = false;
+
+        return;
+    }
+
     if (deleteUrl.value) {
         router.delete(deleteUrl.value, {
             onStart: () => {

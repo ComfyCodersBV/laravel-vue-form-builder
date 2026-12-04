@@ -40,4 +40,32 @@ describe('delete url', () => {
         expect(remove).toHaveBeenCalledTimes(1)
         expect(remove.mock.calls[0]?.[0]).toBe('/items/1')
     })
+
+    it('does not submit the form or emit when the confirmed delete url is unsafe', async () => {
+        const onConfirm = vi.fn()
+        const onSubmit = vi.fn((event: Event) => event.preventDefault())
+        const form = document.createElement('form')
+        form.addEventListener('submit', onSubmit)
+        document.body.appendChild(form)
+        mount(ButtonField, {
+            attachTo: form,
+            props: {
+                name: 'remove',
+                type: 'submit',
+                label: 'Delete',
+                deleteUrl: 'javascript:alert(1)',
+                confirmTitle: 'Sure?',
+                cancelLabel: 'Cancel',
+                onConfirm,
+            },
+        })
+
+        document.querySelector<HTMLButtonElement>('[data-testid="field-remove"]')!.click()
+        await flushPromises()
+        document.querySelector<HTMLButtonElement>('[data-testid="field-remove-confirm"]')?.click()
+        await flushPromises()
+
+        expect(onSubmit).not.toHaveBeenCalled()
+        expect(onConfirm).not.toHaveBeenCalled()
+    })
 })

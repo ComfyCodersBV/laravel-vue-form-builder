@@ -13,7 +13,8 @@ All notable changes to `laravel-vue-form-builder` will be documented in this fil
   token and the server rejects it. `RecaptchaField` no longer adds a submit listener to the form, so only `<Form>`
   fetches a token: a `RecaptchaField` in a hand-built `<form>` gets none.
 * A `Button` or `DeleteButton` ignores a `deleteUrl` that is no relative URL or `http`, `https`, `mailto` or `tel` URL,
-  with the same check as radio links. A `javascript:` or `data:` delete URL sends no `DELETE` request. The core leaves
+  with the same check as radio links. A `javascript:` or `data:` delete URL sends no `DELETE` request, and confirming
+  it only closes the dialog: it does not submit the form or emit `confirm` or the button event. The core leaves
   such a URL out of the schema from `tranquil-tools/laravel-form-builder` 1.26.6, the renderer now ignores it as well.
 * The reCAPTCHA docs say that a missing or empty token fails, and which message shows when the secret key is missing,
   as `tranquil-tools/laravel-form-builder` 1.26.6 validates it.
