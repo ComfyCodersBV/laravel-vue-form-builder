@@ -18,7 +18,7 @@ All notable changes to `laravel-vue-form-builder` will be documented in this fil
   keeps its rows as they are. Before this a second submit uploaded the same row files again.
 * The docs describe the rule fixes of `tranquil-tools/laravel-form-builder` 1.26.5: `accept()` on each file of a
   multiple upload, `nullable` on an optional file, an empty rule list for a repeater sub-field without rules, sections
-  in repeater rows and normalized rows.
+  in repeater rows, normalized rows, `min:`/`max:` rules for the number of rows and labels for the sub-fields of a row.
 
 ## 1.29.1 - 2026-12-03
 * `isSafeHref()` strips control characters and spaces around a link and tabs and newlines inside it before it checks

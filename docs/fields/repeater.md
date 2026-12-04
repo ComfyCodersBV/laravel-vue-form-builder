@@ -108,6 +108,9 @@ example above contributes the following to `Form::rules()`:
   row included: `Tags` becomes a list, a `Date` with a `timezone()` moves to the application timezone and `Money`
   becomes an integer or `null`.
 - An empty optional `File` in a row passes, see [Optional files](file.md#optional-files).
+- `->min(1)` and `->max(5)` add `min:1` and `max:5` after the `array` rule of the repeater, so the server checks the
+  number of rows too: `'ingredients' => ['array', 'min:1', 'max:5']`.
+- With `labelsAsAttributes()` a sub-field is named after its label in messages: `'ingredients.*.name' => 'Name'`.
 
 These hold from `tranquil-tools/laravel-form-builder` 1.26.5.
 
@@ -120,8 +123,8 @@ These hold from `tranquil-tools/laravel-form-builder` 1.26.5.
 | `->fields(array)`          | Sub-fields rendered in each row                               |
 | `->addActionLabel(string)` | Label for the "add row" button                                |
 | `->itemLabel(string)`      | Singular label for a row (used in headings/actions)           |
-| `->min(int)`               | Minimum number of rows; an empty repeater starts with as many blank rows, and rows can not be removed below it |
-| `->max(int)`               | Maximum number of rows                                        |
+| `->min(int)`               | Minimum number of rows: adds `min:N`, an empty repeater starts with as many blank rows, and rows can not be removed below it |
+| `->max(int)`               | Maximum number of rows: adds `max:N`                          |
 | `->addable(bool)`          | Allow adding rows (default: `true`)                           |
 | `->deletable(bool)`        | Allow removing rows (default: `true`)                         |
 | `->reorderable(bool)`      | Allow drag-to-reorder rows (default: `false`)                 |

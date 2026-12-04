@@ -171,6 +171,9 @@ itself. A field's own names (such as "Title (English)") win over its label, and 
 over both. A field without a label keeps its key, and a separate radio (`Radio::make('plan')->value('pro')->label('Pro')`)
 is skipped, because its label names the option rather than the field.
 
+The sub-fields of a repeater row get their label as well, under the wildcard key of the row: `'rows.*.name' => 'Name'`
+(`tranquil-tools/laravel-form-builder` 1.26.5).
+
 Requires `tranquil-tools/laravel-form-builder` 1.6 or newer.
 
 ## Errors outside the fields
