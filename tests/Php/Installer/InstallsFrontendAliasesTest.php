@@ -153,3 +153,31 @@ JSON);
             ],
         ]);
 });
+
+it('adds the paths to compilerOptions when a block comment opens with a slash', function () {
+    file_put_contents($this->sandbox.'/vite.config.ts', "export default {};\n");
+    file_put_contents($this->sandbox.'/tsconfig.json', <<<'JSON'
+{
+    /*/ "paths": {} */
+    "compilerOptions": {
+        "strict": true
+    }
+}
+JSON);
+
+    $this->artisan('mailbox:install')
+        ->expectsOutputToContain('tsconfig.json paths added: @mailbox/*.')
+        ->assertSuccessful();
+
+    expect(file_get_contents($this->sandbox.'/tsconfig.json'))
+        ->toContain('/*/ "paths": {} */')
+        ->toContain(<<<'JSON'
+    "compilerOptions": {
+        "paths": {
+            "@mailbox/*": [
+                "./vendor/j87/laravel-vue-mailbox/resources/js/*"
+            ]
+        },
+        "strict": true
+JSON);
+});

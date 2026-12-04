@@ -186,7 +186,8 @@ final class TsConfigPatcher
                 'string' => [$this->stringStateAfter($char), $char],
                 'escape' => ['string', $char],
                 'line' => [$char === "\n" ? 'code' : 'line', $char === "\n" ? $char : ' '],
-                'block' => $this->blockCommentStep($char, $content[$i - 1]),
+                'blockOpen' => ['block', ' '],
+                'block', 'blockStar' => $this->blockCommentStep($state, $char),
                 default => $this->codeStep($char, $next),
             };
 
@@ -208,13 +209,13 @@ final class TsConfigPatcher
     /**
      * @return array{0: string, 1: string}
      */
-    private function blockCommentStep(string $char, string $previous): array
+    private function blockCommentStep(string $state, string $char): array
     {
-        if ($char === '/' && $previous === '*') {
+        if ($state === 'blockStar' && $char === '/') {
             return ['code', ' '];
         }
 
-        return ['block', $char === "\n" ? $char : ' '];
+        return [$char === '*' ? 'blockStar' : 'block', $char === "\n" ? $char : ' '];
     }
 
     /**
@@ -225,7 +226,7 @@ final class TsConfigPatcher
         return match (true) {
             $char === '"' => ['string', $char],
             $char === '/' && $next === '/' => ['line', ' '],
-            $char === '/' && $next === '*' => ['block', ' '],
+            $char === '/' && $next === '*' => ['blockOpen', ' '],
             default => ['code', $char],
         };
     }

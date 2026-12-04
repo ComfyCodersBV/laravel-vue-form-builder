@@ -6,6 +6,9 @@ All notable changes to `laravel-vue-form-builder` will be documented in this fil
 * The installer adds the `tsconfig.json` paths when a string in the file ends in an escaped backslash, such as
   `"./js\\"`. The `paths` block looked unclosed, so the paths were not added and the "Add them manually" warning showed
   on a valid file.
+* A block comment in `tsconfig.json` that opens with `/*/` is no longer taken as closed right away. With
+  `/*/ "paths": {} */` above `compilerOptions`, the installer wrote the paths inside the comment, so `compilerOptions`
+  got none.
 
 ## 1.29.3 - 2026-12-04
 * The first submit of a form with a `Recaptcha` field no longer fails with "The reCAPTCHA verification failed".
