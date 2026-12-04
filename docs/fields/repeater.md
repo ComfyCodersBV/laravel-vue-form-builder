@@ -31,7 +31,7 @@ Repeater::make('ingredients')
 ```
 
 Prefer simple input sub-fields (text, number, select, textarea, toggle). The row
-value is a plain object keyed by each sub-field `name`.
+value is a plain object keyed by each sub-field `name`. Without a value or default the repeater starts as `[]`.
 
 ### Inline rows
 
@@ -99,6 +99,21 @@ example above contributes the following to `Form::rules()`:
 ]
 ```
 
+- A sub-field without rules gets an empty rule list, such as `'ingredients.*.note' => []`, as a field of the form
+  does. Laravel keeps only keys with a rule in the validated data, so without it the sub-field would be dropped from
+  each row.
+- A `Section` inside a row only groups its fields: they get rules as if they sat in the row (`ingredients.*.name`),
+  and their conditions read the same row.
+- `validate()` prepares and normalizes the sub-fields of each row as it does the fields of the form, sections in the
+  row included: `Tags` becomes a list, a `Date` with a `timezone()` moves to the application timezone and `Money`
+  becomes an integer or `null`.
+- An empty optional `File` in a row passes, see [Optional files](file.md#optional-files).
+- `->min(1)` and `->max(5)` add `min:1` and `max:5` after the `array` rule of the repeater, so the server checks the
+  number of rows too: `'ingredients' => ['array', 'min:1', 'max:5']`.
+- With `labelsAsAttributes()` a sub-field is named after its label in messages: `'ingredients.*.name' => 'Name'`.
+
+These hold from `tranquil-tools/laravel-form-builder` 1.26.5.
+
 ---
 
 ## Methods
@@ -108,8 +123,8 @@ example above contributes the following to `Form::rules()`:
 | `->fields(array)`          | Sub-fields rendered in each row                               |
 | `->addActionLabel(string)` | Label for the "add row" button                                |
 | `->itemLabel(string)`      | Singular label for a row (used in headings/actions)           |
-| `->min(int)`               | Minimum number of rows                                        |
-| `->max(int)`               | Maximum number of rows                                        |
+| `->min(int)`               | Minimum number of rows: adds `min:N`, an empty repeater starts with as many blank rows, and rows can not be removed below it |
+| `->max(int)`               | Maximum number of rows: adds `max:N`                          |
 | `->addable(bool)`          | Allow adding rows (default: `true`)                           |
 | `->deletable(bool)`        | Allow removing rows (default: `true`)                         |
 | `->reorderable(bool)`      | Allow drag-to-reorder rows (default: `false`)                 |

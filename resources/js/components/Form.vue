@@ -10,6 +10,7 @@ import { conditionData, formValues, visibleValueFields, withoutHiddenValues } fr
 import { carriesValue, flattenFields, formFieldsKey, holdsList } from '../lib/fields'
 import { messagesKey, resolveLocale, resolveMessages, type FormMessages } from '../lib/messages'
 import { assertSupportedSchemaVersion } from '../lib/schema-version'
+import { minimumRepeaterRows, withoutPickedFiles } from '../lib/repeater'
 import { normalizeTags } from '../lib/tags'
 import { DEFAULT_THEME, mergeTheme, themeKey } from '../lib/theme'
 import { columnsKey, layoutKey, normalizeColumns, type FormColumns, type FormLayout } from '../lib/layout'
@@ -114,6 +115,10 @@ function initialValue(field: any, formData: Record<string, any>): any {
         return normalizeTags(hasExplicit ? formData[field.name] : field.default)
     }
 
+    if (field.type === 'repeater') {
+        return repeaterValue(field, hasExplicit ? formData[field.name] : field.default)
+    }
+
     if (hasExplicit && !(holdsList(field) && isBlank(formData[field.name]))) {
         return formData[field.name]
     }
@@ -135,6 +140,14 @@ function translatableValue(field: Field, value: any): Record<string, any> {
     const given = value !== null && typeof value === 'object' && !Array.isArray(value) ? value : {}
 
     return Object.fromEntries(locales.map((locale) => [locale, given[locale] ?? '']))
+}
+
+function repeaterValue(field: Field, value: any): any {
+    if (Array.isArray(value) && value.length > 0) {
+        return value
+    }
+
+    return minimumRepeaterRows(field)
 }
 
 function emptyFileValue(field: Field & { multiple?: boolean }): any {
@@ -285,6 +298,10 @@ function clearFiles(): void {
     fields.forEach((field: any) => {
         if (field?.name && field.type === 'file') {
             form[field.name] = emptyFileValue(field)
+        }
+
+        if (field?.name && field.type === 'repeater') {
+            form[field.name] = withoutPickedFiles(field, form[field.name])
         }
 
         if (field?.removeFlag) {

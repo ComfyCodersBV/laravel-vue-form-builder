@@ -2,6 +2,28 @@
 
 All notable changes to `laravel-vue-form-builder` will be documented in this file.
 
+## 1.29.2 - 2026-12-04
+* A file input no longer binds `value`. The shared `Input` kept the browser's `C:\fakepath\...` name of a picked file
+  and set it back on the next render, for example after a successful submit emptied the field or when an error came
+  in. A browser refuses that with `InvalidStateError: Failed to set the 'value' property on 'HTMLInputElement'`, in a
+  form and in a repeater row alike. The field still resets the input to `''` when its value empties.
+* A repeater with `min` starts with that many blank rows when its value is empty. `<Form>` puts them in the form's
+  defaults, so what shows is what submits, `isDirty` stays `false` until something is typed and a reset brings the
+  blank rows back. A repeater whose value is emptied later, outside a reset, shows and writes the blank rows again.
+  Given rows are kept as they are, also when there are fewer than `min`. A repeater inside a row gets its `min` blank
+  rows in the row's value too, in a new row and in a given row without that key.
+* A repeater without a value or default starts as `[]` instead of `''`, as checkboxes and multiple fields do. A nested
+  repeater in a new row starts as `[]` too.
+* After a successful submit `<Form>` also forgets the files picked in repeater rows, nested repeaters included: a
+  single file goes back to `null`, a multiple one to `[]`. Other row values stay. A repeater without file sub-fields
+  keeps its rows as they are. Before this a second submit uploaded the same row files again.
+* The fields of a section inside a repeater row get their key in each row, in a new row and in a given row. Before
+  this a row kept only its direct sub-fields, so the value of a field in such a section was dropped from the row on
+  the next change. Clearing picked files after a submit reaches files in such a section too.
+* The docs describe the rule fixes of `tranquil-tools/laravel-form-builder` 1.26.5: `accept()` on each file of a
+  multiple upload, `nullable` on an optional file, an empty rule list for a repeater sub-field without rules, sections
+  in repeater rows, normalized rows, `min:`/`max:` rules for the number of rows and labels for the sub-fields of a row.
+
 ## 1.29.1 - 2026-12-03
 * `isSafeHref()` strips control characters and spaces around a link and tabs and newlines inside it before it checks
   the scheme, as a browser does. A radio link such as `"java\tscript:alert(1)"` counted as safe and could run

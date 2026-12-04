@@ -32,7 +32,7 @@ Some fields have shorthand methods that both configure the UI and add the matchi
 | `Text` | `->minLength(3)` | `min:3` |
 | `Number` | `->maxValue(100)` | `max:100` |
 | `Number` | `->minValue(0)` | `min:0` |
-| `File` | `->accept('image/jpeg', 'image/png')` | `mimetypes:image/jpeg,image/png` |
+| `File` | `->accept('image/jpeg', 'image/png')` | `mimetypes:image/jpeg,image/png`, on each file (`name.*`) for `Files` or `->multiple()` |
 | `KeyValue` | _(automatically)_ | `array` |
 | `Money` | `->minValue(0.5)` / `->maxValue(1000)` | `MoneyBounds` (message in major units with currency) |
 | `Date` | `->disabledWeekdays([0, 6])` / `->disabledDates([...])` | `AvailableDate` |
@@ -170,6 +170,9 @@ The labels end up in the same attribute names as those of [translatable fields](
 itself. A field's own names (such as "Title (English)") win over its label, and attributes you pass to `validate()` win
 over both. A field without a label keeps its key, and a separate radio (`Radio::make('plan')->value('pro')->label('Pro')`)
 is skipped, because its label names the option rather than the field.
+
+The sub-fields of a repeater row get their label as well, under the wildcard key of the row: `'rows.*.name' => 'Name'`
+(`tranquil-tools/laravel-form-builder` 1.26.5).
 
 Requires `tranquil-tools/laravel-form-builder` 1.6 or newer.
 

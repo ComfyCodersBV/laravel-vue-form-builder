@@ -18,7 +18,7 @@ export function carriesValue(field: Field): boolean {
 }
 
 export function holdsList(field: Field): boolean {
-    return field?.type === 'checkboxes' || field?.multiple === true;
+    return field?.type === 'checkboxes' || field?.type === 'repeater' || field?.multiple === true;
 }
 
 export const formFieldsKey: InjectionKey<Field[]> = Symbol('form-builder-fields');
