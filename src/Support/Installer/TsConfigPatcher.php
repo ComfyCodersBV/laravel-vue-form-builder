@@ -26,6 +26,20 @@ final class TsConfigPatcher
      */
     public function addPaths(string $content, array $paths): ?string
     {
+        if (! str_contains($content, "\r\n")) {
+            return $this->addPathsWithLineFeeds($content, $paths);
+        }
+
+        $updated = $this->addPathsWithLineFeeds(str_replace("\r\n", "\n", $content), $paths);
+
+        return is_null($updated) ? null : str_replace("\n", "\r\n", $updated);
+    }
+
+    /**
+     * @param  array<string, string>  $paths
+     */
+    private function addPathsWithLineFeeds(string $content, array $paths): ?string
+    {
         $code = $this->withoutComments($content);
 
         if (preg_match('/"paths"\s*:\s*\{/', $code, $matches, PREG_OFFSET_CAPTURE) === 1) {
@@ -115,8 +129,14 @@ final class TsConfigPatcher
         for ($i = $open; $i < $length; $i++) {
             $char = $code[$i];
 
+            if ($inString && $char === '\\') {
+                $i++;
+
+                continue;
+            }
+
             if ($inString) {
-                $inString = ! ($char === '"' && $code[$i - 1] !== '\\');
+                $inString = $char !== '"';
 
                 continue;
             }
@@ -177,9 +197,11 @@ final class TsConfigPatcher
             $next = $content[$i + 1] ?? '';
 
             [$state, $kept] = match ($state) {
-                'string' => [$this->stringStateAfter($content, $i), $char],
+                'string' => [$this->stringStateAfter($char), $char],
+                'escape' => ['string', $char],
                 'line' => [$char === "\n" ? 'code' : 'line', $char === "\n" ? $char : ' '],
-                'block' => $this->blockCommentStep($char, $content[$i - 1]),
+                'blockOpen' => ['block', ' '],
+                'block', 'blockStar' => $this->blockCommentStep($state, $char),
                 default => $this->codeStep($char, $next),
             };
 
@@ -189,21 +211,25 @@ final class TsConfigPatcher
         return $result;
     }
 
-    private function stringStateAfter(string $content, int $i): string
+    private function stringStateAfter(string $char): string
     {
-        return ($content[$i] === '"' && $content[$i - 1] !== '\\') ? 'code' : 'string';
+        return match ($char) {
+            '"' => 'code',
+            '\\' => 'escape',
+            default => 'string',
+        };
     }
 
     /**
      * @return array{0: string, 1: string}
      */
-    private function blockCommentStep(string $char, string $previous): array
+    private function blockCommentStep(string $state, string $char): array
     {
-        if ($char === '/' && $previous === '*') {
+        if ($state === 'blockStar' && $char === '/') {
             return ['code', ' '];
         }
 
-        return ['block', $char === "\n" ? $char : ' '];
+        return [$char === '*' ? 'blockStar' : 'block', $char === "\n" ? $char : ' '];
     }
 
     /**
@@ -214,7 +240,7 @@ final class TsConfigPatcher
         return match (true) {
             $char === '"' => ['string', $char],
             $char === '/' && $next === '/' => ['line', ' '],
-            $char === '/' && $next === '*' => ['block', ' '],
+            $char === '/' && $next === '*' => ['blockOpen', ' '],
             default => ['code', $char],
         };
     }

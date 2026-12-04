@@ -17,6 +17,20 @@ final class ViteConfigPatcher
      */
     public function addAliases(string $content, array $aliases): ?string
     {
+        if (! str_contains($content, "\r\n")) {
+            return $this->addAliasesWithLineFeeds($content, $aliases);
+        }
+
+        $updated = $this->addAliasesWithLineFeeds(str_replace("\r\n", "\n", $content), $aliases);
+
+        return is_null($updated) ? null : str_replace("\n", "\r\n", $updated);
+    }
+
+    /**
+     * @param  array<string, string>  $aliases
+     */
+    private function addAliasesWithLineFeeds(string $content, array $aliases): ?string
+    {
         $updated = $this->injectIntoAliasBlock($content, $aliases);
 
         if (is_null($updated) && preg_match('/\bresolve:\s*\{/', $content) !== 1) {

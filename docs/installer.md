@@ -37,6 +37,7 @@ Finds `vite.config.ts`, `.js`, `.mjs` or `.mts` in the application root and adds
 - a target starting with `./` becomes `fileURLToPath(new URL('./…', import.meta.url))`, and `fileURLToPath` is imported
   from `node:url` (added to an existing `url`/`node:url` import when there is one); other targets stay a plain string
 - an alias that is already present, quoted either way, is left alone, so running the command twice changes nothing
+- the new lines follow the line endings of the file: a config with CRLF line endings gets CRLF lines
 
 It returns `false` and warns when there is no vite config, or when it finds no `resolve.alias` block to extend and
 cannot add a `resolve` block (a config with `resolve` but without `alias`, or without `defineConfig({`). The file is then not touched; ask the user to add the alias by hand.
@@ -44,8 +45,9 @@ cannot add a `resolve` block (a config with `resolve` but without `alias`, or wi
 ## `installTsPaths()`
 
 Adds the missing entries to `compilerOptions.paths` in `tsconfig.json`, or creates the `paths` block. Comments are
-allowed in the file and kept. A path counts as present when its key, or a wildcard on its first segment
-(`@mailbox/*` for `@mailbox/types/*`), is already there. Without a `tsconfig.json` it does nothing and returns `false`.
+allowed in the file and kept, and the new lines follow the line endings of the file. A path counts as present when its
+key, or a wildcard on its first segment (`@mailbox/*` for `@mailbox/types/*`), is already there. Without a
+`tsconfig.json` it does nothing and returns `false`.
 
 ## Hooks
 
