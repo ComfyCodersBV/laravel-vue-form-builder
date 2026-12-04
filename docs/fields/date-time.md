@@ -105,7 +105,11 @@ English and Dutch). For a range the start and the end are checked.
 | with a time | `Y-m-d` | the calendar date at the start of the value, so `2026-10-12T00:15:00+02:00` is the 12th |
 | with a time | `Y-m-d H:i` | the moment: a value with an offset as such, a value without one and the bound in the field's timezone, or the application timezone when the field has none |
 
-A submitted value that can not be read as a date fails with the "must be a valid date" message; an empty value passes.
+The rule runs on the submitted value, before it moves to the application timezone. On a field with
+`->timezone('Europe/Amsterdam')`, `minDate('2026-10-12 09:00')` means 09:00 on the Amsterdam clock, so
+`2026-10-12T09:00:00+02:00` passes.
+
+A submitted value that cannot be read as a date fails with the "must be a valid date" message. An empty value passes.
 
 Only bounds that start with a `Y-m-d` date are validated; anything else (such as `'today'`) is left to the browser,
 which ignores it as well. Use the rule on its own with `new DateBounds('2026-10-01', '2026-10-31')`.
