@@ -115,8 +115,14 @@ final class TsConfigPatcher
         for ($i = $open; $i < $length; $i++) {
             $char = $code[$i];
 
+            if ($inString && $char === '\\') {
+                $i++;
+
+                continue;
+            }
+
             if ($inString) {
-                $inString = ! ($char === '"' && $code[$i - 1] !== '\\');
+                $inString = $char !== '"';
 
                 continue;
             }
@@ -177,7 +183,8 @@ final class TsConfigPatcher
             $next = $content[$i + 1] ?? '';
 
             [$state, $kept] = match ($state) {
-                'string' => [$this->stringStateAfter($content, $i), $char],
+                'string' => [$this->stringStateAfter($char), $char],
+                'escape' => ['string', $char],
                 'line' => [$char === "\n" ? 'code' : 'line', $char === "\n" ? $char : ' '],
                 'block' => $this->blockCommentStep($char, $content[$i - 1]),
                 default => $this->codeStep($char, $next),
@@ -189,9 +196,13 @@ final class TsConfigPatcher
         return $result;
     }
 
-    private function stringStateAfter(string $content, int $i): string
+    private function stringStateAfter(string $char): string
     {
-        return ($content[$i] === '"' && $content[$i - 1] !== '\\') ? 'code' : 'string';
+        return match ($char) {
+            '"' => 'code',
+            '\\' => 'escape',
+            default => 'string',
+        };
     }
 
     /**

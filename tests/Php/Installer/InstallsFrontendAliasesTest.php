@@ -122,3 +122,34 @@ it('detects the pages directory of the application', function (string $directory
     'pages',
     'Pages',
 ]);
+
+it('adds the paths when a tsconfig.json string ends in an escaped backslash', function () {
+    file_put_contents($this->sandbox.'/vite.config.ts', "export default {};\n");
+    file_put_contents($this->sandbox.'/tsconfig.json', <<<'JSON'
+{
+    "compilerOptions": {
+        "paths": {
+            "@/*": ["./js\\"]
+        }
+    }
+}
+JSON);
+
+    $this->artisan('mailbox:install')
+        ->expectsOutputToContain('tsconfig.json paths added: @mailbox/*.')
+        ->assertSuccessful();
+
+    expect(json_decode((string) file_get_contents($this->sandbox.'/tsconfig.json'), true))
+        ->toBe([
+            'compilerOptions' => [
+                'paths' => [
+                    '@/*' => [
+                        './js\\',
+                    ],
+                    '@mailbox/*' => [
+                        './vendor/j87/laravel-vue-mailbox/resources/js/*',
+                    ],
+                ],
+            ],
+        ]);
+});
