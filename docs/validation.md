@@ -32,7 +32,7 @@ Some fields have shorthand methods that both configure the UI and add the matchi
 | `Text` | `->minLength(3)` | `min:3` |
 | `Number` | `->maxValue(100)` | `max:100` |
 | `Number` | `->minValue(0)` | `min:0` |
-| `File` | `->accept('image/jpeg', 'image/png')` | `mimetypes:image/jpeg,image/png` |
+| `File` | `->accept('image/jpeg', 'image/png')` | `mimetypes:image/jpeg,image/png`, on each file (`name.*`) for `Files` or `->multiple()` |
 | `KeyValue` | _(automatically)_ | `array` |
 | `Money` | `->minValue(0.5)` / `->maxValue(1000)` | `MoneyBounds` (message in major units with currency) |
 | `Date` | `->disabledWeekdays([0, 6])` / `->disabledDates([...])` | `AvailableDate` |

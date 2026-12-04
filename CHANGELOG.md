@@ -11,6 +11,9 @@ All notable changes to `laravel-vue-form-builder` will be documented in this fil
   again, for example by a reset. It writes those rows to the form, so what shows is what submits. A form whose
   repeater starts empty with `min(1)` now holds one blank row from the start, so `isDirty` is `true` before anything
   is typed. Given rows are kept as they are, also when there are fewer than `min`.
+* The docs describe the rule fixes of `tranquil-tools/laravel-form-builder` 1.26.5: `accept()` on each file of a
+  multiple upload, `nullable` on an optional file, an empty rule list for a repeater sub-field without rules, sections
+  in repeater rows and normalized rows.
 
 ## 1.29.1 - 2026-12-03
 * `isSafeHref()` strips control characters and spaces around a link and tabs and newlines inside it before it checks

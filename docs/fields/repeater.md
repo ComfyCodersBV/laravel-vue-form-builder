@@ -99,6 +99,18 @@ example above contributes the following to `Form::rules()`:
 ]
 ```
 
+- A sub-field without rules gets an empty rule list, such as `'ingredients.*.note' => []`, as a field of the form
+  does. Laravel keeps only keys with a rule in the validated data, so without it the sub-field would be dropped from
+  each row.
+- A `Section` inside a row only groups its fields: they get rules as if they sat in the row (`ingredients.*.name`),
+  and their conditions read the same row.
+- `validate()` prepares and normalizes the sub-fields of each row as it does the fields of the form, sections in the
+  row included: `Tags` becomes a list, a `Date` with a `timezone()` moves to the application timezone and `Money`
+  becomes an integer or `null`.
+- An empty optional `File` in a row passes, see [Optional files](file.md#optional-files).
+
+These hold from `tranquil-tools/laravel-form-builder` 1.26.5.
+
 ---
 
 ## Methods

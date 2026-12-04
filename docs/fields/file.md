@@ -42,6 +42,24 @@ File::make('image')
     ->accept('image/jpeg', 'image/png', 'image/gif', 'image/webp')
 ```
 
+On `Files`, or a `File` with `->multiple()`, the rule checks each file (`photos.*`), after the `fileRules()`, instead
+of the list. A second `accept()` replaces the rule of the first (`tranquil-tools/laravel-form-builder` 1.26.5).
+
+### Optional files
+
+A file field with rules but without `required()` or `nullable` gets `nullable` in front of its rules, so an empty
+optional file passes whether it arrives as `''` or as `null`, also in a repeater row:
+
+```php
+File::make('photo')->accept('image/png')
+// ['nullable', 'mimetypes:image/png']
+
+File::make('photo')->required()->accept('image/png')
+// ['required', 'mimetypes:image/png']
+```
+
+A field without rules gets no rules (`tranquil-tools/laravel-form-builder` 1.26.5).
+
 ### Multiple
 
 Allow selecting more than one file at a time:
@@ -152,7 +170,7 @@ flag, and `removedKeys()` returns `[]` for it.
 - The component emits `File` objects (not strings) when a file is selected, so Inertia handles the upload as a multipart form.
 - The renderer never sets the `value` of a file input other than to empty it, because a browser refuses any other
   value with an `InvalidStateError`.
-- File fields are never seeded with an existing stored value (e.g. a filename from `fill()`). Submitting the form without choosing a new file sends an empty value, so a `mimetypes:` rule won't fail against a leftover string. Use a `nullable` rule when the file is optional on update.
+- File fields are never seeded with an existing stored value (e.g. a filename from `fill()`). Submitting the form without choosing a new file sends an empty value, so a `mimetypes:` rule won't fail against a leftover string. A field that is not `required()` is optional: it gets `nullable` by itself, see [Optional files](#optional-files).
 - Combine with Laravel's `max:` rule (kilobytes) and `dimensions:` rule as needed:
 
 ```php
