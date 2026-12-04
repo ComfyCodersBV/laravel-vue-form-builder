@@ -2,6 +2,12 @@
 
 All notable changes to `laravel-vue-form-builder` will be documented in this file.
 
+## 1.29.2 - 2026-12-04
+* A file input no longer binds `value`. The shared `Input` kept the browser's `C:\fakepath\...` name of a picked file
+  and set it back on the next render, for example after a successful submit emptied the field or when an error came
+  in. A browser refuses that with `InvalidStateError: Failed to set the 'value' property on 'HTMLInputElement'`, in a
+  form and in a repeater row alike. The field still resets the input to `''` when its value empties.
+
 ## 1.29.1 - 2026-12-03
 * `isSafeHref()` strips control characters and spaces around a link and tabs and newlines inside it before it checks
   the scheme, as a browser does. A radio link such as `"java\tscript:alert(1)"` counted as safe and could run

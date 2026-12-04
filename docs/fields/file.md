@@ -150,6 +150,8 @@ flag, and `removedKeys()` returns `[]` for it.
 - After a successful submit the field forgets the chosen file and empties the input, and the remove checkbox unticks,
   so a second submit does not upload the same file again.
 - The component emits `File` objects (not strings) when a file is selected, so Inertia handles the upload as a multipart form.
+- The renderer never sets the `value` of a file input other than to empty it, because a browser refuses any other
+  value with an `InvalidStateError`.
 - File fields are never seeded with an existing stored value (e.g. a filename from `fill()`). Submitting the form without choosing a new file sends an empty value, so a `mimetypes:` rule won't fail against a leftover string. Use a `nullable` rule when the file is optional on update.
 - Combine with Laravel's `max:` rule (kilobytes) and `dimensions:` rule as needed:
 
