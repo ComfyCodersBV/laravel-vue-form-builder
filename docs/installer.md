@@ -37,6 +37,7 @@ Finds `vite.config.ts`, `.js`, `.mjs` or `.mts` in the application root and adds
 - a target starting with `./` becomes `fileURLToPath(new URL('./…', import.meta.url))`, and `fileURLToPath` is imported
   from `node:url` (added to an existing `url`/`node:url` import when there is one); other targets stay a plain string
 - an alias that is already present, quoted either way, is left alone, so running the command twice changes nothing
+- the new lines follow the line endings of the file: a config with CRLF line endings gets CRLF lines
 
 It returns `false` and warns when there is no vite config, or when it finds no `resolve.alias` block to extend and
 cannot add a `resolve` block (a config with `resolve` but without `alias`, or without `defineConfig({`). The file is then not touched; ask the user to add the alias by hand.

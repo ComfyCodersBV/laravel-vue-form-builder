@@ -181,3 +181,21 @@ JSON);
         "strict": true
 JSON);
 });
+
+it('keeps the CRLF line endings of the vite config', function () {
+    file_put_contents(
+        $this->sandbox.'/vite.config.ts',
+        "import { defineConfig } from 'vite';\r\n\r\nexport default defineConfig({\r\n    resolve: {\r\n        alias: {\r\n            '@': '/resources/js',\r\n        },\r\n    },\r\n});\r\n",
+    );
+
+    $this->artisan('mailbox:install')
+        ->expectsOutputToContain('Vite aliases added to vite.config.ts: @mailbox.')
+        ->assertSuccessful();
+
+    $vite = (string) file_get_contents($this->sandbox.'/vite.config.ts');
+
+    expect($vite)
+        ->toContain("import { fileURLToPath } from 'node:url';\r\n")
+        ->toContain("'@mailbox': fileURLToPath(\r\n")
+        ->and(preg_match('/(?<!\r)\n/', $vite))->toBe(0);
+});
