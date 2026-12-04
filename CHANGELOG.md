@@ -14,6 +14,8 @@ All notable changes to `laravel-vue-form-builder` will be documented in this fil
 * A `Button` or `DeleteButton` ignores a `deleteUrl` that is no relative URL or `http`, `https`, `mailto` or `tel` URL,
   with the same check as radio links. A `javascript:` or `data:` delete URL sends no `DELETE` request. The core leaves
   such a URL out of the schema from `tranquil-tools/laravel-form-builder` 1.26.6, the renderer now ignores it as well.
+* The reCAPTCHA docs say that a missing or empty token fails, and which message shows when the secret key is missing,
+  as `tranquil-tools/laravel-form-builder` 1.26.6 validates it.
 
 ## 1.29.2 - 2026-12-04
 * A file input no longer binds `value`. The shared `Input` kept the browser's `C:\fakepath\...` name of a picked file

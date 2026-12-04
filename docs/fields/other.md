@@ -62,6 +62,12 @@ recaptcha:{action},{min_score}
 
 Example: `recaptcha:contact_form,0.7`
 
+The rule is implicit: a request without a token, or with an empty one, fails with "The reCAPTCHA verification failed".
+It also fails when Google rejects the token, the action differs, the score is below the minimum, or Google's answer
+cannot be read. Without a `RECAPTCHA_SECRET_KEY` every submit fails with "reCAPTCHA is not properly configured". The
+message is translated in the locale of the request, and a `validation.recaptcha` line or a custom message for the field
+still wins (`tranquil-tools/laravel-form-builder` 1.26.6).
+
 ### Disabling in tests
 
 Set `RECAPTCHA_ENABLED=false` in your `.env.testing` to skip reCAPTCHA verification during tests. See [Configuration → reCAPTCHA](../configuration#recaptcha).

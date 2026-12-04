@@ -215,4 +215,6 @@ You can also reference it manually:
 // recaptcha:{action},{min_score}
 ```
 
+The rule is implicit, so a missing or empty token fails as well. With `recaptcha.enabled` off it always passes.
+
 See [Other Fields](fields/other) for reCAPTCHA field configuration.
