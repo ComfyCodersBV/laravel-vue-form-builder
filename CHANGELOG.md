@@ -12,6 +12,8 @@ All notable changes to `laravel-vue-form-builder` will be documented in this fil
 * The installer writes the new Vite config lines with the line endings of the file. A `vite.config` with CRLF line
   endings got the alias and `fileURLToPath` import lines with LF endings, and the import landed above the first import
   instead of after the last one.
+* The installer writes the new `tsconfig.json` lines with the line endings of the file. A `tsconfig.json` with CRLF
+  line endings got the `paths` lines with LF endings.
 
 ## 1.29.3 - 2026-12-04
 * The first submit of a form with a `Recaptcha` field no longer fails with "The reCAPTCHA verification failed".

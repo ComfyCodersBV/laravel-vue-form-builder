@@ -45,8 +45,9 @@ cannot add a `resolve` block (a config with `resolve` but without `alias`, or wi
 ## `installTsPaths()`
 
 Adds the missing entries to `compilerOptions.paths` in `tsconfig.json`, or creates the `paths` block. Comments are
-allowed in the file and kept. A path counts as present when its key, or a wildcard on its first segment
-(`@mailbox/*` for `@mailbox/types/*`), is already there. Without a `tsconfig.json` it does nothing and returns `false`.
+allowed in the file and kept, and the new lines follow the line endings of the file. A path counts as present when its
+key, or a wildcard on its first segment (`@mailbox/*` for `@mailbox/types/*`), is already there. Without a
+`tsconfig.json` it does nothing and returns `false`.
 
 ## Hooks
 

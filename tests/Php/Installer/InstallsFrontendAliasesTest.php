@@ -199,3 +199,21 @@ it('keeps the CRLF line endings of the vite config', function () {
         ->toContain("'@mailbox': fileURLToPath(\r\n")
         ->and(preg_match('/(?<!\r)\n/', $vite))->toBe(0);
 });
+
+it('keeps the CRLF line endings of tsconfig.json', function () {
+    file_put_contents($this->sandbox.'/vite.config.ts', "export default {};\n");
+    file_put_contents(
+        $this->sandbox.'/tsconfig.json',
+        "{\r\n    \"compilerOptions\": {\r\n        \"paths\": {\r\n            \"@/*\": [\"./resources/js/*\"]\r\n        }\r\n    }\r\n}\r\n",
+    );
+
+    $this->artisan('mailbox:install')
+        ->expectsOutputToContain('tsconfig.json paths added: @mailbox/*.')
+        ->assertSuccessful();
+
+    $tsConfig = (string) file_get_contents($this->sandbox.'/tsconfig.json');
+
+    expect($tsConfig)
+        ->toContain("\"@mailbox/*\": [\r\n")
+        ->and(preg_match('/(?<!\r)\n/', $tsConfig))->toBe(0);
+});

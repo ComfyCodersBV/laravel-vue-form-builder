@@ -26,6 +26,20 @@ final class TsConfigPatcher
      */
     public function addPaths(string $content, array $paths): ?string
     {
+        if (! str_contains($content, "\r\n")) {
+            return $this->addPathsWithLineFeeds($content, $paths);
+        }
+
+        $updated = $this->addPathsWithLineFeeds(str_replace("\r\n", "\n", $content), $paths);
+
+        return is_null($updated) ? null : str_replace("\n", "\r\n", $updated);
+    }
+
+    /**
+     * @param  array<string, string>  $paths
+     */
+    private function addPathsWithLineFeeds(string $content, array $paths): ?string
+    {
         $code = $this->withoutComments($content);
 
         if (preg_match('/"paths"\s*:\s*\{/', $code, $matches, PREG_OFFSET_CAPTURE) === 1) {
