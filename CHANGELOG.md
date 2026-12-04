@@ -3,7 +3,7 @@
 All notable changes to `laravel-vue-form-builder` will be documented in this file.
 
 ## 1.30.0 - 2026-12-04
-* Buttons round their corners with the CSS variable `--button-radius`, falling back to `--radius-md`, so an application can give them its own shape, such as pill buttons. Select, date and time pickers and the number stepper keep the field shape.
+* Buttons round their corners with the CSS variable `--button-radius`, falling back to their current radius, so an application can give them its own shape, such as pill buttons. Select, date and time pickers and the number stepper keep the field shape.
 
 ## 1.29.3 - 2026-12-04
 * The first submit of a form with a `Recaptcha` field no longer fails with "The reCAPTCHA verification failed".

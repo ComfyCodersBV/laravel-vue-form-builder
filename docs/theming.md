@@ -58,10 +58,12 @@ This makes the theme a tool for adjusting the defaults. To discard them entirely
 
 ## Buttons
 
-Buttons, such as submit, wizard steps and repeater actions, round their corners with the CSS
-variable `--button-radius`, and fall back to the theme's `--radius-md` when it is not set. Controls
-that look like a field (the select, date and time pickers and the number stepper) keep the field
-shape. Set it in your stylesheet to give the buttons of a form the shape of your application's buttons:
+Buttons, such as submit, delete, wizard steps and repeater actions, round their corners with the CSS
+variable `--button-radius`, and fall back to their current radius when it is not set (`0.25rem` for
+submit and delete buttons, `--radius-md` for the others). Controls that look like a field (the
+select, date and time pickers, the number stepper and the clear button next to the multi-select
+search) keep the field shape. Set it in your stylesheet to give the buttons of a form the shape of
+your application's buttons:
 
 ```css
 :root {

@@ -178,7 +178,7 @@ const { listeners } = useFieldListeners()
                     type="button"
                     :disabled="isDisabled"
                     :data-testid="testId"
-                    :class="cn('inline-flex items-center rounded px-4 py-2 text-sm font-medium', className, inputClassName)"
+                    :class="cn('inline-flex items-center rounded-[var(--button-radius,0.25rem)] px-4 py-2 text-sm font-medium', className, inputClassName)"
                     :aria-label="ariaLabel"
                 >
                     <component :is="iconComponent" v-if="iconComponent" class="size-4" aria-hidden="true" data-button-icon />
@@ -219,7 +219,7 @@ const { listeners } = useFieldListeners()
             :type="type"
             :disabled="isDisabled"
             :data-testid="testId"
-            :class="cn('inline-flex items-center rounded px-4 py-2 text-sm font-medium', className, inputClassName)"
+            :class="cn('inline-flex items-center rounded-[var(--button-radius,0.25rem)] px-4 py-2 text-sm font-medium', className, inputClassName)"
             :aria-label="ariaLabel"
             @click="announce"
         >
