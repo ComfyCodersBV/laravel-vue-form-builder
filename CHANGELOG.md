@@ -11,6 +11,9 @@ All notable changes to `laravel-vue-form-builder` will be documented in this fil
   extra. A field on an earlier wizard step gets its token too, and `fieldOverrides` for `siteKey` and `action` are
   used. Without the reCAPTCHA script the form is sent as before, without a token. `RecaptchaField` no longer adds a
   submit listener to the form.
+* A `Button` or `DeleteButton` ignores a `deleteUrl` that is no relative URL or `http`, `https`, `mailto` or `tel` URL,
+  with the same check as radio links. A `javascript:` or `data:` delete URL sends no `DELETE` request. The core leaves
+  such a URL out of the schema from `tranquil-tools/laravel-form-builder` 1.26.6, the renderer now ignores it as well.
 
 ## 1.29.2 - 2026-12-04
 * A file input no longer binds `value`. The shared `Input` kept the browser's `C:\fakepath\...` name of a picked file
