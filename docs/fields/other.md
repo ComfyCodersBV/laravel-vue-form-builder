@@ -21,6 +21,12 @@ submitting it, use a [Display](display.md) field.
 
 Integrates [Google reCAPTCHA v3](https://developers.google.com/recaptcha/docs/v3) into the form. The field renders invisibly, obtains a token from Google's API, and includes it in the form submission. A custom `recaptcha` validation rule verifies the token server-side.
 
+`<Form>` asks Google for a fresh token on every submit and sends the form once that token is in. This holds for the
+Inertia transport and `transport="http"`, for the submit button and for `submit()` from a template ref, and also for a
+`Recaptcha` field on an earlier step of a wizard. A second submit while the token is on its way sends nothing extra. A
+field hidden by a condition gets no token. When the reCAPTCHA script is not loaded, the form is sent without a token
+and the server rejects it. Load the script with `{{ FormBuilder::recaptchaJs() }}` in your layout.
+
 ```php
 use TranquilTools\FormBuilder\Fields\Recaptcha;
 
