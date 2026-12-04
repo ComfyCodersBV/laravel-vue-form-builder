@@ -116,7 +116,8 @@ Select::make('unit')->options([
 The field adds a `DisabledOption` rule (`TranquilTools\FormBuilder\Rules\DisabledOption`) that refuses a disabled
 value, for a multiple select every value, from `->options()` and `->optionGroups()`. With `->optionsFor()` the
 `DependentOption` rule refuses a value that is disabled in the list of the submitted other value; the same value may be
-enabled in another list. A stored
+enabled in another list. A row's value is read from its `optionValue` key, then `value`, then the map key of a keyed
+list, for disabled and dependent options alike (needs `tranquil-tools/laravel-form-builder` 1.26.9 or newer). A stored
 value that has become disabled still shows as the chosen option, but saving the form with it fails validation: give
 such a value its own enabled option when it has to stay. A select with a `searchUrl` has no options up front and gets
 no such rule.
@@ -142,7 +143,8 @@ Select::make('post_id')
     ->rules(['required', 'integer'])
 ```
 
-Each list is a map or a list of rows (rows may carry a `group`). The field adds a `DependentOption` rule
+Each list is a map or a list of rows (rows may carry a `group`). A row without a value key gets its map key as value
+(needs `tranquil-tools/laravel-form-builder` 1.26.9 or newer). The field adds a `DependentOption` rule
 (`TranquilTools\FormBuilder\Rules\DependentOption`) that only accepts a value listed for the submitted value of the
 other field, for a multiple select every value. Inside a `Repeater` the other field is read from the same row. A
 boolean value of the other field (checkbox or toggle) matches the keys `1` and `0`. A
@@ -443,6 +445,8 @@ Radio::make('plan')->options([
 ```
 
 Separate radios take `->description('...')` and `->link($href, $label)`.
+
+A separate radio keeps `->value(false)`, and `->disabled(false)` leaves it enabled (needs `tranquil-tools/laravel-form-builder` 1.26.9 or newer).
 
 A link opens in the same tab. Give an option a `target` to open it elsewhere, pass one as the third argument of
 `->link()`, or open every link of the field in a new tab with `->openLinksInNewTab()` (an option with its own `target`
