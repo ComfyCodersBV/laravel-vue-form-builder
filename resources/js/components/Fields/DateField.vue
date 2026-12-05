@@ -14,6 +14,10 @@ interface DateFieldProps extends Field {
   range?: boolean
   minDate?: string
   maxDate?: string
+  minDateFrom?: string
+  maxDateFrom?: string
+  linkedMinDate?: string
+  linkedMaxDate?: string
   weekStartsOn?: number
   weekNumbers?: boolean
   timezone?: string
@@ -34,6 +38,10 @@ const props = withDefaults(defineProps<DateFieldProps>(), {
   range: false,
   minDate: undefined,
   maxDate: undefined,
+  minDateFrom: undefined,
+  maxDateFrom: undefined,
+  linkedMinDate: undefined,
+  linkedMaxDate: undefined,
   weekStartsOn: 0,
   weekNumbers: false,
   disabled: false,
@@ -90,6 +98,8 @@ const inputId = useFieldId(() => props.name)
       :placeholder="props.placeholder || undefined"
       :min-date="props.minDate"
       :max-date="props.maxDate"
+      :linked-min-date="props.linkedMinDate"
+      :linked-max-date="props.linkedMaxDate"
       :week-starts-on="props.weekStartsOn"
       :week-numbers="props.weekNumbers"
       :format="props.format || 'locale'"
@@ -120,6 +130,8 @@ const inputId = useFieldId(() => props.name)
       :range="props.range"
       :min-date="props.minDate"
       :max-date="props.maxDate"
+      :linked-min-date="props.linkedMinDate"
+      :linked-max-date="props.linkedMaxDate"
       :week-starts-on="props.weekStartsOn"
       :week-numbers="props.weekNumbers"
       :format="props.format || 'locale'"

@@ -37,6 +37,7 @@ Some fields have shorthand methods that both configure the UI and add the matchi
 | `Money` | `->minValue(0.5)` / `->maxValue(1000)` | `MoneyBounds` (message in major units with currency) |
 | `Date` | `->disabledWeekdays([0, 6])` / `->disabledDates([...])` | `AvailableDate` |
 | `Date` | `->minDate(...)` / `->maxDate(...)` with `->validateBounds()` | `DateBounds` |
+| `Date` | `->minDateFrom('starts_at')` / `->maxDateFrom(...)` with `->validateBounds()` | `DateBounds`, on the other field's calendar day |
 
 ## Using rules in a Form Request
 

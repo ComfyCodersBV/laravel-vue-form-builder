@@ -157,6 +157,8 @@ export interface Field {
     enableTime?: boolean
     minDate?: string
     maxDate?: string
+    minDateFrom?: string
+    maxDateFrom?: string
     weekStartsOn?: number
     accept?: string[]
     table?: boolean

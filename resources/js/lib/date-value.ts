@@ -12,6 +12,8 @@ export interface DateValueContext {
 export interface DateAvailability {
     minDate?: string
     maxDate?: string
+    linkedMinDate?: string
+    linkedMaxDate?: string
     disabledWeekdays?: number[]
     disabledDates?: DisabledDate[]
 }
@@ -99,14 +101,15 @@ export function isDisabledDay(date: Date, availability: DateAvailability, withTi
     }
 
     const day = startOfDay(date)
-    const min = availability.minDate ? parseDateValue(availability.minDate, withTime, context) : null
-    const max = availability.maxDate ? parseDateValue(availability.maxDate, withTime, context) : null
+    const bound = (value: string | undefined): Date | null => value ? parseDateValue(value, withTime, context) : null
+    const mins = [bound(availability.minDate), bound(availability.linkedMinDate)]
+    const maxes = [bound(availability.maxDate), bound(availability.linkedMaxDate)]
 
-    if (min && day < startOfDay(min)) {
+    if (mins.some((min) => min !== null && day < startOfDay(min))) {
         return true
     }
 
-    return max !== null && day > startOfDay(max)
+    return maxes.some((max) => max !== null && day > startOfDay(max))
 }
 
 const CALENDAR_CELLS = 42

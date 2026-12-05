@@ -100,6 +100,13 @@ function extraProps(): Record<string, any> {
         return { options: dependentOptionsFor(field.dependentOptions, form[field.dependentOptions.field]) }
     }
 
+    if (field.type === 'date' && (field.minDateFrom || field.maxDateFrom)) {
+        return {
+            linkedMinDate: linkedDate(field.minDateFrom),
+            linkedMaxDate: linkedDate(field.maxDateFrom),
+        }
+    }
+
     if (field.type === 'file') {
         return {
             entryErrors: entryErrorsFor(field.name ?? ''),
@@ -112,6 +119,12 @@ function extraProps(): Record<string, any> {
     }
 
     return { removeRequested: form[field.removeFlag] }
+}
+
+function linkedDate(name: string | undefined): string | undefined {
+    const value = name ? form[name] : undefined
+
+    return typeof value === 'string' && value !== '' ? value : undefined
 }
 
 function entryErrorsFor(name: string): Record<string, string | string[]> {

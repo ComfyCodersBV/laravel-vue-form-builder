@@ -55,7 +55,8 @@ an IANA name such as `'Europe/Amsterdam'`, or `'browser'` for the user's own tim
 See [Timezone](fields/date-time.md#timezone).
 
 `validate_bounds` makes every date field validate its `minDate` and `maxDate` on the server too, see
-[Min and max date](fields/date-time.md#min-and-max-date).
+[Min and max date](fields/date-time.md#min-and-max-date), and its `minDateFrom` and `maxDateFrom`, see
+[Min and max date from another field](fields/date-time.md#min-and-max-date-from-another-field).
 
 `week_starts_on` (`0` Sunday or `1` Monday) and `week_numbers` set the week start and the ISO week numbers of every date
 field without its own `->weekStartsOn()` or `->weekNumbers()`. `null` keeps the Sunday start, see

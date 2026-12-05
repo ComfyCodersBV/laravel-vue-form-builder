@@ -21,6 +21,8 @@ interface Props {
   range?: boolean
   minDate?: string
   maxDate?: string
+  linkedMinDate?: string
+  linkedMaxDate?: string
   weekStartsOn?: number // 0=Sun, 1=Mon
   weekNumbers?: boolean
   locale?: string
@@ -42,6 +44,8 @@ const props = withDefaults(defineProps<Props>(), {
   range: false,
   minDate: undefined,
   maxDate: undefined,
+  linkedMinDate: undefined,
+  linkedMaxDate: undefined,
   weekStartsOn: 0,
   weekNumbers: false,
   locale: undefined,

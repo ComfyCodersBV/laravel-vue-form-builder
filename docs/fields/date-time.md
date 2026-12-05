@@ -116,6 +116,39 @@ which ignores it as well. Use the rule on its own with `new DateBounds('2026-10-
 
 Requires `tranquil-tools/laravel-form-builder` 1.6 or newer.
 
+### Min and max date from another field
+
+Let the bound follow the current value of another field in the form, for example an end that cannot lie before the
+start:
+
+```php
+DateTime::make('starts_at')->label('Begint om'),
+
+DateTime::make('ends_at')
+    ->label('Eindigt om')
+    ->minDateFrom('starts_at')
+```
+
+After a start on 19 December is picked, the end picker greys out every day before the 19th. The 19th itself stays
+selectable. `->maxDateFrom('deadline_at')` greys out the days after the other field's day.
+
+- Next to a fixed `->minDate()` or `->maxDate()` the stricter of the two wins: the later minimum, the earlier maximum.
+- While the other field is empty, or holds a value that cannot be read as a date, the fixed bound applies, or no limit
+  without one.
+- The other field's value is never changed, and a value already chosen in this field stays as it is. Point the name at
+  a single date field, not a range.
+- Inside a [repeater](repeater.md) the name points to a field in the same row.
+- Give both fields the same `timezone()`. The picker reads the other field's value in its own timezone, the server
+  takes the day as written in the value.
+- The bound is a calendar day, not a moment: an end at 08:00 on the start's day is not greyed out. Check the order of
+  the two moments with your own rule, such as `->rules('after:starts_at')`.
+
+The bound stays in the browser unless the field validates its bounds: with `->validateBounds()` (or
+`dates.validate_bounds`) the `DateBounds` rule reads the other field from the submitted data and checks the same day
+bound as the picker, and its message names the stricter bound.
+
+Requires `tranquil-tools/laravel-form-builder` 1.27 or newer.
+
 ### Disabled weekdays and dates
 
 Grey out days that cannot be picked, next to (or instead of) `minDate` and `maxDate`. Weekdays count from `0` = Sunday
@@ -221,8 +254,9 @@ DateTime::make('starts_at')
     ->hours(7, 23)    // hour buttons 07 to 23 (default 0 to 23)
 ```
 
-- `minDate`, `maxDate`, `disabledWeekdays`, `disabledDates`, `markedDates`, `markedDatesUrl`, `weekStartsOn`,
-  `weekNumbers`, `locale` and `timezone` work as on the regular picker. The value that is submitted is the same as well.
+- `minDate`, `maxDate`, `minDateFrom`, `maxDateFrom`, `disabledWeekdays`, `disabledDates`, `markedDates`,
+  `markedDatesUrl`, `weekStartsOn`, `weekNumbers`, `locale` and `timezone` work as on the regular picker. The value
+  that is submitted is the same as well.
 - Picking a day while no time is chosen yet fills in the first hour button (`00:00`, or the start of `hours()`) and
   opens the time sheet right after, so the value always matches what the buttons show.
 - A field without a `required` rule gets a **Wissen** ("Clear") button in both sheets that empties it. Set it

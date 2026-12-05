@@ -147,6 +147,7 @@ const closed: DisabledDate[] = ['2026-12-25', { from: '2026-07-20', to: '2026-08
 | `modelValue` | `Y-m-d` (or `Y-m-d H:i` with `enableTime`); `{ start, end }` with `range` |
 | `range`, `enableTime` | pick a period, pick a time as well |
 | `minDate`, `maxDate` | first and last selectable day |
+| `linkedMinDate`, `linkedMaxDate` | a second first and last selectable day, such as the value of another field; the stricter bound wins. A date field fills them from `minDateFrom` and `maxDateFrom`, see [Min and max date from another field](fields/date-time.md#min-and-max-date-from-another-field) |
 | `disabledWeekdays` | weekdays that cannot be picked, `0` = Sunday to `6` = Saturday |
 | `disabledDates` | days that cannot be picked: `'Y-m-d'` strings and `{ from?, to? }` ranges |
 | `markedDates`, `markedDatesUrl` | days to mark, as `{ from, to?, variant?, label? }`, or a URL to fetch them from on first open, see [Marked dates](fields/date-time.md#marked-dates) |

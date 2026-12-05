@@ -2,6 +2,10 @@
 
 All notable changes to `laravel-vue-form-builder` will be documented in this file.
 
+## 1.31.0 - 2026-12-05
+* A date field with `minDateFrom` or `maxDateFrom` greys out the days before (or after) the day of the current value of that other field, and follows it as it changes. The day itself stays selectable. Next to a fixed `minDate` or `maxDate` the stricter bound wins, and an empty or unreadable other field falls back to the fixed bound or to no limit. Inside a repeater the name points to a field in the same row. Both the regular and the touch picker take the bound as the new `linkedMinDate` and `linkedMaxDate` props. Needs `tranquil-tools/laravel-form-builder` 1.27.0.
+* Document `->minDateFrom()` and `->maxDateFrom()`, their server-side check with `->validateBounds()` and the new picker props.
+
 ## 1.30.5 - 2026-12-04
 * Document that `Wysiwyg` `->editor()` loads the config options of the chosen editor unless `->options()` was set, in either call order, that an editor without a config entry sends no options, and that an entry without options gives an empty array. Needs `tranquil-tools/laravel-form-builder` 1.26.11.
 
