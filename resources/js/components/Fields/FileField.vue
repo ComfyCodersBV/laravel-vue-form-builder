@@ -10,7 +10,7 @@ import { cn } from '../../lib/utils'
 import { Tooltip, TooltipContent, TooltipTrigger } from '../ui/tooltip'
 import { Info } from '@lucide/vue'
 import { useFormMessages } from '../../lib/messages'
-import { isSafeFileUrl, isSafeHref, normalizeHref } from '../../lib/links'
+import { isDataUrl, isSafeFileUrl, isSafeHref } from '../../lib/links'
 
 interface FileFieldProps extends Field {
     prepend?: string
@@ -91,7 +91,7 @@ const showsImage = computed(() => {
         return false
     }
 
-    if (normalizeHref(safeCurrentUrl.value).toLowerCase().startsWith('data:image/')) {
+    if (isDataUrl(safeCurrentUrl.value)) {
         return true
     }
 
