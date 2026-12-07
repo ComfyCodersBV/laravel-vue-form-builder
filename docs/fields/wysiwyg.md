@@ -81,8 +81,8 @@ Wysiwyg::make('article')
 
 Worth knowing before you commit to it: HugeRTE is maintained by volunteers, its own
 documentation is still alpha and largely points at the TinyMCE 6 docs, and it cannot take in fixes from TinyMCE 7+
-because those are GPL. Sanitizing on the server is what makes that acceptable — see
-[Sanitize on the server](wysiwyg-adapters#sanitize-on-the-server).
+because those are GPL. Sanitizing on the server is what makes that acceptable, and `->sanitize()` does it for you — see
+[Sanitize on the server](#sanitize-on-the-server).
 
 ### Jodit
 
@@ -174,6 +174,82 @@ Quill also gets a `formats` whitelist from the profile, so pasted text loses for
 HugeRTE plugins have to be imported in your app entrypoint; a feature whose plugin is missing is left out of the
 toolbar, with a console warning during development. Quill writes alignment and indentation as CSS classes, which mail
 clients drop, so keep `align` and `indent` out of a profile meant for e-mail.
+
+---
+
+## Sanitize on the server
+
+An editor submits the HTML it produced, and a `Wysiwyg` field stores it as is. `->sanitize()` cleans it on the server
+with [symfony/html-sanitizer](https://symfony.com/doc/current/html_sanitizer.html) before your app sees it. It is off by
+default, so nothing changes until you opt in. Needs `tranquil-tools/laravel-form-builder` 1.29.0.
+
+```php
+Wysiwyg::make('body')
+    ->sanitize()
+```
+
+To turn it on for every `Wysiwyg` field, set the default in `config/form-builder.php` and call `->sanitize(false)` on
+the fields that must keep their HTML:
+
+```php
+'wysiwyg' => [
+    'sanitize' => true,
+],
+```
+
+### What the default allowlist keeps
+
+The default allowlist is built for the markup Quill (and Trix) produces: `p`, `div`, `h1` to `h3`, `blockquote`, `pre`,
+`code`, `ul`, `ol`, `li`, `span`, `strong`, `b`, `em`, `i`, `u`, `s`, `del`, `sub`, `sup` and `br`. Links keep `href`,
+`rel` and `target`, with an `http`, `https`, `mailto` or `tel` URL or a relative path. Images keep `src` and `alt`, with
+an `http` or `https` source, a relative path or a PNG, JPEG, GIF or WebP `data:image/` URL. Of `class` only Quill's
+alignment, indent, size, font and direction classes stay (`ql-align-center`, `ql-indent-1`, `ql-size-large`,
+`ql-font-serif`, `ql-direction-rtl`). `pre` keeps `class` and `data-language`. A protocol-relative URL
+(`//example.com/a.png`) counts as a relative path and stays. `null`, an empty string and non-string values are returned
+unchanged.
+
+Everything else goes:
+
+- `script`, `style`, `iframe`, `object`, event handlers and all other classes.
+- `style` attributes. That removes Quill's text and background colours, and the alignment HugeRTE and Jodit write as
+  inline `style`. Quill's alignment classes stay.
+- Elements that are not on the list, together with their content. An `h4` to `h6` or a `table` is dropped, which
+  matters for HugeRTE and Jodit when their toolbar offers them.
+
+Content of any length is cleaned without being cut off.
+
+### Your own allowlist
+
+`->sanitizer()` takes a Symfony `HtmlSanitizerConfig` for one field and turns sanitizing on. Start from
+`Wysiwyg::defaultSanitizerConfig()` to extend the default allowlist instead of replacing it:
+
+```php
+Wysiwyg::make('body')
+    ->sanitizer(
+        Wysiwyg::defaultSanitizerConfig()
+            ->allowElement('table')
+            ->allowElement('tr')
+            ->allowElement('td')
+    )
+```
+
+To set one allowlist for every field, use `form-builder.wysiwyg.sanitizer`. See [Configuration](../configuration#sanitizing).
+
+A config you build from scratch cuts input off at 20,000 characters, Symfony's default. Call `->withMaxInputLength(-1)`
+on it to clean content of any length.
+
+### What your rules and your code see
+
+- The rules of the field see the submitted HTML. `required` passes for `<script>alert(1)</script>`, and the field then
+  returns `''`.
+- `$form->validate()` and `$form->normalizeValues()` return the cleaned HTML, also for a `Wysiwyg` inside a `Repeater`
+  or `Translatable`.
+- In a `FormRequest` with `UsesForm`, `$request->validated()` holds the submitted HTML. Pass it through
+  `$form->normalizeValues()` before you store it.
+
+The sanitizer writes the HTML back in its own form: an empty element closes itself (`<br />`), `&nbsp;` becomes the
+character itself and characters such as `@`, `=` and `+` become entities. The HTML renders the same, and cleaning it a
+second time changes nothing.
 
 ---
 
