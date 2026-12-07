@@ -67,8 +67,11 @@ you pass to `validate()` win over it: `->validate($request, [], ['title.nl' => '
 
 Locale names come from the field's own `->localeLabels()` first, then from
 `config('form-builder.translatable.locale_names')` (`['nl' => 'Vlaams']`), then from the package translations (English
-and Dutch names of about twenty languages), then from PHP's `intl` extension, and finally the upper-cased code. Up to
-`laravel-form-builder` 1.5 `->localeLabels()` came last, after the translations and `intl`, so it hardly ever applied. Change the format through `form-builder::fields.translatable-attribute`
+and Dutch names of about twenty languages), then from PHP's `intl` extension, and finally the upper-cased code. Known
+languages keep their `intl` name. A locale that `intl` does not know, or any locale without `intl`, is named by its
+upper-cased code: `xx` gives "XX" and `xx_YY` gives "XX_YY" (from `laravel-form-builder` 1.27.3). Up to
+`laravel-form-builder` 1.5 `->localeLabels()` came last, after the translations and `intl`, so it hardly ever applied.
+Change the format through `form-builder::fields.translatable-attribute`
 (`:label (:locale)`). A field without a label uses its name.
 
 After validation the value holds exactly the configured locales (missing ones as `null`, unknown ones dropped), each
