@@ -94,8 +94,8 @@ first-party adapter targets them.
 HugeRTE is the migration path off TinyMCE. It is the community fork of TinyMCE 6, taken when TinyMCE 7 moved to GPL, so
 the configuration you already have largely carries over. Two caveats belong in the decision: it is maintained by
 volunteers rather than a company, and it cannot absorb fixes made upstream in TinyMCE 7+ because those are GPL. The
-mitigation is the same one that applies to every engine here — you sanitize on the server, so a bug in the editor is
-not a hole in your application.
+mitigation is the same one that applies to every engine here — you sanitize on the server (`->sanitize()` on the field
+does it), so a bug in the editor is not a hole in your application.
 
 ### TinyMCE 7+
 
@@ -167,3 +167,13 @@ Both snippets are unmaintained examples. They are here to show the shape of an a
 ## Sanitize on the server
 
 Every engine emits HTML whose shape you do not control, and client-side cleaning is UX rather than security. Sanitize on the server, on the way in, for every adapter — including the bundled Quill one, which calls `dangerouslyPasteHTML` by design.
+
+`->sanitize()` on the `Wysiwyg` field does that with a default allowlist, and `->sanitizer()` takes your own. Needs `tranquil-tools/laravel-form-builder` 1.29.0. See [Sanitize on the server](wysiwyg#sanitize-on-the-server) for the allowlist and what it strips.
+
+```php
+Wysiwyg::make('body')
+    ->editor('my-editor')
+    ->sanitize()
+```
+
+The default allowlist is written for Quill. An engine that emits other markup, such as tables or `style` attributes, needs an allowlist of its own.

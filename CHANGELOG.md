@@ -2,6 +2,9 @@
 
 All notable changes to `laravel-vue-form-builder` will be documented in this file.
 
+## 1.32.3 - 2026-12-07
+* Document the opt-in server-side `Wysiwyg` sanitizer: `->sanitize()`, `->sanitizer()`, `Wysiwyg::defaultSanitizerConfig()` and the `form-builder.wysiwyg.sanitize` and `sanitizer` config keys, with the default allowlist and what it strips. Needs `tranquil-tools/laravel-form-builder` 1.29.0.
+
 ## 1.32.2 - 2026-12-07
 * `isSafeFileUrl` only accepts a `data:` URL for a raster image (`png`, `jpeg`, `gif`, `webp`, `avif`, `bmp` or `x-icon`), after the same trimming of control characters and removal of tabs and line breaks as `isSafeHref`. An SVG data URL, also in capitals, with whitespace or control characters, or with parameters, is refused, so a `File` field shows no current file and no thumbnail for it. An `https` URL to an `.svg` file still gets a thumbnail. Matches `tranquil-tools/laravel-form-builder` 1.28.2.
 

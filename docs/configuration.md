@@ -151,6 +151,48 @@ chosen with `->editor()`. An editor without a config entry sends no options, and
 You can override them per-field with `->options([...])`, in either call order. Needs `tranquil-tools/laravel-form-builder`
 1.26.11.
 
+### Sanitizing
+
+```php
+'wysiwyg' => [
+    'sanitize' => false,
+    'sanitizer' => null,
+],
+```
+
+| Key | Description |
+|---|---|
+| `sanitize` | `true` cleans the HTML of every `Wysiwyg` field on the server. `->sanitize(false)` turns it off for one field. Off by default |
+| `sanitizer` | An invokable class or a callable that returns a Symfony `HtmlSanitizerConfig`, used as the allowlist of every field. `->sanitizer()` on a field wins |
+
+Use an invokable class, resolved from the container:
+
+```php
+namespace App\Forms;
+
+use Symfony\Component\HtmlSanitizer\HtmlSanitizerConfig;
+use TranquilTools\FormBuilder\Fields\Wysiwyg;
+
+class ArticleSanitizerConfig
+{
+    public function __invoke(): HtmlSanitizerConfig
+    {
+        return Wysiwyg::defaultSanitizerConfig()->allowElement('hr');
+    }
+}
+```
+
+```php
+'wysiwyg' => [
+    'sanitize' => true,
+    'sanitizer' => \App\Forms\ArticleSanitizerConfig::class,
+],
+```
+
+A closure in the config file breaks `php artisan config:cache`, so keep the config in a class. See
+[Sanitize on the server](fields/wysiwyg#sanitize-on-the-server) for the default allowlist. Needs
+`tranquil-tools/laravel-form-builder` 1.29.0.
+
 ### Textarea fallback editor
 
 Add a `textarea` entry under `editors` to configure the plain-textarea fallback:
