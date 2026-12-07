@@ -138,14 +138,16 @@ ProductForm::make($user)
     ->action(route('products.store'))
 ```
 
-And through `rules()` for validation:
+And through `form()` in a request with `UsesForm` for validation:
 
 ```php
 class ProductFormRequest extends FormRequest
 {
-    public function rules(): array
+    use UsesForm;
+
+    protected function form(): FormConfig
     {
-        return ProductForm::rules(auth()->user());
+        return ProductForm::make(auth()->user());
     }
 }
 ```

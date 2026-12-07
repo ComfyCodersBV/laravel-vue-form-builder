@@ -150,7 +150,8 @@ public function store(Request $request): RedirectResponse
 
 A `FormRequest` with `UsesForm`, which includes a request made by [`make:form-request`](artisan-commands.md), uses the
 bag of its form. When the form sets a bag it replaces the `$errorBag` of the request, also one from Laravel's
-`#[ErrorBag]` attribute. A request of your own that overrides `failedValidation()` sets `$this->errorBag` itself. The renderer sends the same bag with the submit,
+`#[ErrorBag]` attribute. A request of your own that overrides `failedValidation()` sets `$this->errorBag` itself. The
+renderer sends the same bag with the submit,
 see [Two forms with the same fields](vue-usage.md#two-forms-with-the-same-fields). Without a bag the errors stay in
 the default bag.
 

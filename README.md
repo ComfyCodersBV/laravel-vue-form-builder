@@ -239,12 +239,21 @@ namespace App\Http\Requests;
 
 use App\Forms\ExampleForm;
 use Illuminate\Foundation\Http\FormRequest;
+use TranquilTools\FormBuilder\Concerns\UsesForm;
+use TranquilTools\FormBuilder\FormConfig;
 
 class ExampleFormRequest extends FormRequest
 {
-    public function rules(): array
+    use UsesForm;
+
+    public function authorize(): bool
     {
-        return ExampleForm::rules();
+        return true;
+    }
+
+    protected function form(): FormConfig
+    {
+        return ExampleForm::make();
     }
 }
 ```
