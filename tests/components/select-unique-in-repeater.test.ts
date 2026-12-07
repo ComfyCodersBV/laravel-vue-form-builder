@@ -22,8 +22,8 @@ const productSelect = (extra: Record<string, unknown> = {}) => ({
     ...extra,
 })
 
-async function open(row: number, name = 'product_id'): Promise<void> {
-    document.body.querySelector<HTMLButtonElement>(`button[id="order-lines-${row}-${name}"]`)!.click()
+async function open(row: number, name = 'product_id', prefix = 'order-lines'): Promise<void> {
+    document.body.querySelector<HTMLButtonElement>(`button[id="${prefix}-${row}-${name}"]`)!.click()
     await flushPromises()
 }
 
@@ -152,5 +152,81 @@ describe('select unique in its repeater', () => {
         await open(1)
 
         expect(optionLabels()).toEqual(['Apple', 'Pear', 'Cherry'])
+    })
+
+    it('frees the option of a removed row', async () => {
+        mount(Form, {
+            attachTo: document.body,
+            props: { schema: schemaWith([productSelect()], [{ product_id: '1' }, { product_id: '' }]) },
+        })
+
+        document.body.querySelector('[data-repeater-row]')!.querySelector<HTMLButtonElement>('button[aria-label]')!.click()
+        await flushPromises()
+
+        await open(0)
+        expect(optionLabels()).toEqual(['Apple', 'Pear', 'Cherry'])
+    })
+
+    it('compares the rows of a nested repeater only with each other', async () => {
+        mount(Form, {
+            attachTo: document.body,
+            props: {
+                schema: {
+                    ...schemaWith([], []),
+                    defaults: { orders: [{ lines: [{ product_id: '1' }] }, { lines: [{ product_id: '2' }, { product_id: '' }] }] },
+                    fields: [{ name: 'orders', type: 'repeater', fields: [{ name: 'lines', type: 'repeater', fields: [productSelect()] }] }],
+                },
+            },
+        })
+
+        await open(1, 'product_id', 'order-orders-1-lines')
+        expect(optionLabels()).toEqual(['Apple', 'Cherry'])
+    })
+
+    it('reads a select inside a section and ignores a hidden section', async () => {
+        const rowFields = [
+            { name: 'kind', type: 'text' },
+            { type: 'section', condition: 'kind === "fruit"', fields: [productSelect()] },
+        ]
+
+        mount(Form, {
+            attachTo: document.body,
+            props: { schema: schemaWith(rowFields, [{ kind: 'fruit', product_id: '1' }, { kind: 'none', product_id: '2' }, { kind: 'fruit', product_id: '' }]) },
+        })
+
+        await open(2)
+        expect(optionLabels()).toEqual(['Pear', 'Cherry'])
+    })
+
+    it('hides taken options of a select that depends on another field', async () => {
+        const rowFields = [
+            { name: 'kind', type: 'text' },
+            productSelect({ options: undefined, dependentOptions: { field: 'kind', options: { fruit: [{ id: '1', name: 'Apple' }, { id: '2', name: 'Pear' }, { id: '3', name: 'Cherry' }] } } }),
+        ]
+
+        mount(Form, {
+            attachTo: document.body,
+            props: { schema: schemaWith(rowFields, [{ kind: 'fruit', product_id: '3' }, { kind: 'fruit', product_id: '' }]) },
+        })
+
+        await open(1)
+        expect(optionLabels()).toEqual(['Apple', 'Pear'])
+    })
+
+    it('reads the values of a multiple select given as option rows', async () => {
+        mount(Form, {
+            attachTo: document.body,
+            props: {
+                schema: schemaWith(
+                    [productSelect({ searchable: false, multiple: true })],
+                    [{ product_id: [{ id: 1, name: 'Apple' }] }, { product_id: [] }],
+                ),
+            },
+        })
+
+        document.body.querySelectorAll<HTMLButtonElement>('button[aria-haspopup="dialog"]')[1].click()
+        await flushPromises()
+
+        expect(optionLabels()).toEqual(['Pear', 'Cherry'])
     })
 })

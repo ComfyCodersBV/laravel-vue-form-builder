@@ -157,9 +157,15 @@ const allOptions = computed<Option[]>(() => {
     return toOptions(props.options, optionLabel.value, optionValue.value, props.optionOrder, props.optionCode);
 });
 
+const takenValues = computed<Array<string>>((previous) => {
+    const next = props.takenValues!;
+
+    return previous && previous.length === next.length && previous.every((value, index) => value === next[index]) ? previous : next;
+});
+
 const optionsList = computed<Option[]>(() => withoutTakenValues(
     allOptions.value,
-    props.takenValues!,
+    takenValues.value,
     props.multiple ? selectedLocal.value : [internalKey.value],
 ));
 

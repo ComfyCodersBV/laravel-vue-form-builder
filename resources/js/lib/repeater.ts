@@ -87,12 +87,27 @@ function pathTo(fields: Field[], name: string): Field[] | null {
     return null
 }
 
-function chosenValues(value: unknown): string[] {
+function chosenValue(item: unknown, valueKey: string): unknown {
+    if (item === null || typeof item !== 'object') {
+        return item
+    }
+
+    return (item as Record<string, unknown>)[valueKey]
+}
+
+function chosenValues(value: unknown, valueKey: string): string[] {
     const values = Array.isArray(value) ? value : [value]
 
     return values
+        .map((item) => chosenValue(item, valueKey))
         .filter((item) => item !== null && item !== undefined && item !== '')
         .map(String)
+}
+
+export function uniqueSelectNames(fields: Field[]): string[] {
+    return flattenFields(fields)
+        .filter((field) => field.type === 'select' && field.uniqueInRepeater === true && Boolean(field.name))
+        .map((field) => field.name!)
 }
 
 export function valuesInRows(
@@ -107,11 +122,13 @@ export function valuesInRows(
         return []
     }
 
+    const valueKey = path[path.length - 1].optionValue ?? 'id'
+
     return rows
         .filter((row) => {
             const data = conditionData({ ...row, $processing: false }, conditionFields)
 
             return path.every((field) => meetsCondition(field, data))
         })
-        .flatMap((row) => chosenValues(row[name]))
+        .flatMap((row) => chosenValues(row[name], valueKey))
 }
