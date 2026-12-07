@@ -53,7 +53,8 @@ not missed.
 Laravel names an error after its key, which reads as "The title.en field is required.". The form therefore gives every
 locale input an attribute name made of the label and the locale name: "The Title (English) field is required.", or
 "Title (Engels)" when the app runs in Dutch. `FormConfig::validate()` and `AbstractForm::validate()` pass them on by
-themselves; a FormRequest returns them from `attributes()`:
+themselves. A FormRequest with `UsesForm` returns them from `attributes()` through the trait, so a request made by
+`make:form-request` needs no method of its own. A request without the trait returns them itself:
 
 ```php
 public function attributes(): array
@@ -62,7 +63,7 @@ public function attributes(): array
 }
 ```
 
-`make:form-request` generates that method from 1.5 on. `$form->getAttributes()` returns the same array, and attributes
+`$form->getAttributes()` returns the same array, and attributes
 you pass to `validate()` win over it: `->validate($request, [], ['title.nl' => 'Dutch title'])`.
 
 Locale names come from the field's own `->localeLabels()` first, then from

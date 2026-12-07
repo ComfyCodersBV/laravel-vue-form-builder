@@ -244,7 +244,8 @@ on it to clean content of any length.
   returns `''`.
 - `$form->validate()` and `$form->normalizeValues()` return the cleaned HTML, also for a `Wysiwyg` inside a `Repeater`
   or `Translatable`.
-- In a `FormRequest` with `UsesForm`, `$request->validated()` holds the submitted HTML. Pass it through
+- In a `FormRequest` with `UsesForm`, `$request->validated()` and `$request->safe()` return the cleaned HTML too. This
+  needs `laravel-form-builder` 1.30.0. A request without `UsesForm` holds the submitted HTML: pass it through
   `$form->normalizeValues()` before you store it.
 
 The sanitizer writes the HTML back in its own form: an empty element closes itself (`<br />`), `&nbsp;` becomes the

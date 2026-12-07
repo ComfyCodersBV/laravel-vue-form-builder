@@ -2,6 +2,11 @@
 
 All notable changes to `laravel-vue-form-builder` will be documented in this file.
 
+## 1.32.4 - 2026-12-07
+* Document that a `FormRequest` with `UsesForm` returns normalized values from `validated()` and `safe()` (sanitized `Wysiwyg` html, `Money` as an integer, `Date` in the application timezone, `Tags` as a list, every `Translatable` locale). Needs `tranquil-tools/laravel-form-builder` 1.30.0.
+* Document that `UsesForm` prepares the input before the rules run (`uppercase()` on a `Text`, a `Tags` string, `Repeater` rows), `prepareFormInput()` for a request with its own `prepareForValidation()` and `FormConfig::prepareInput()`. Needs `tranquil-tools/laravel-form-builder` 1.31.0.
+* Document the `make:form-request` output that uses `UsesForm` and how to switch an earlier request or a published stub. Needs `tranquil-tools/laravel-form-builder` 1.31.0.
+
 ## 1.32.3 - 2026-12-07
 * Document the opt-in server-side `Wysiwyg` sanitizer: `->sanitize()`, `->sanitizer()`, `Wysiwyg::defaultSanitizerConfig()` and the `form-builder.wysiwyg.sanitize` and `sanitizer` config keys, with the default allowlist and what it strips. Needs `tranquil-tools/laravel-form-builder` 1.29.0.
 

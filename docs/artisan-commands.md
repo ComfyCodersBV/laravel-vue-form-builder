@@ -77,8 +77,8 @@ Without `--force`, an existing form class is left untouched and the command stop
 
 ## `make:form-request`
 
-Generates a `FormRequest` that takes its validation rules and attribute names from a form class, so the rules live in
-one place:
+Generates a `FormRequest` that uses the [`UsesForm`](validation.md#the-usesform-trait) trait and takes everything from
+a form class, so the rules live in one place:
 
 ```bash
 php artisan make:form-request ProductFormRequest
@@ -94,37 +94,34 @@ declare(strict_types=1);
 namespace App\Http\Requests;
 
 use App\Forms\ProductForm;
-use Illuminate\Contracts\Validation\Validator;
 use Illuminate\Foundation\Http\FormRequest;
+use TranquilTools\FormBuilder\Concerns\UsesForm;
+use TranquilTools\FormBuilder\FormConfig;
 
 class ProductFormRequest extends FormRequest
 {
+    use UsesForm;
+
     public function authorize(): bool
     {
         return true;
     }
 
-    public function rules(): array
+    protected function form(): FormConfig
     {
-        return ProductForm::rules();
-    }
-
-    public function attributes(): array
-    {
-        return ProductForm::attributes();
-    }
-
-    protected function failedValidation(Validator $validator): void
-    {
-        $this->errorBag = ProductForm::errorBag() ?? $this->errorBag;
-
-        parent::failedValidation($validator);
+        return ProductForm::make();
     }
 }
 ```
 
-`failedValidation()` puts the errors in the [error bag](validation.md#an-error-bag-per-form) of the form when it has
-one. A request generated before laravel-form-builder 1.22 lacks it and keeps the default bag.
+The trait supplies `rules()`, `attributes()`, the [error bag](validation.md#an-error-bag-per-form) of the form, the
+input preparation before the rules and the normalized `validated()` and `safe()`. This needs laravel-form-builder
+1.31.0.
+
+A request generated before 1.31.0 has its own `rules()`, `attributes()` and `failedValidation()` and keeps working,
+without the input preparation and the normalized values. Switch it to `UsesForm` by hand to get them: add
+`use UsesForm;`, a `form()` method that returns the form, and remove those three methods. An app that published
+`stubs/form-request.stub` keeps generating the old request until it updates that stub.
 
 `authorize()` returns `true`. Replace it with a real check, such as a policy call, before you use the request on a
 route that needs a permission.
