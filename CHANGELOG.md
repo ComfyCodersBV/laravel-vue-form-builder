@@ -2,6 +2,9 @@
 
 All notable changes to `laravel-vue-form-builder` will be documented in this file.
 
+## 1.32.5 - 2026-12-07
+* Buttons that fall back to `--radius-md` now fall back further to `calc(var(--radius) - 2px)` and then `0.375rem`, so they keep their rounded corners in applications that do not define `--radius-md` as a CSS variable, such as Tailwind 3 or a Tailwind 4 theme from a JavaScript config.
+
 ## 1.32.4 - 2026-12-07
 * Document that a `FormRequest` with `UsesForm` returns normalized values from `validated()` and `safe()` (sanitized `Wysiwyg` html, `Money` as an integer, `Date` in the application timezone, `Tags` as a list, every `Translatable` locale). Needs `tranquil-tools/laravel-form-builder` 1.30.0.
 * Document that `UsesForm` prepares the input before the rules run (`uppercase()` on a `Text`, a `Tags` string, `Repeater` rows), `prepareFormInput()` for a request with its own `prepareForValidation()` and `FormConfig::prepareInput()`. Needs `tranquil-tools/laravel-form-builder` 1.31.0.
