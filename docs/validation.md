@@ -41,7 +41,9 @@ Some fields have shorthand methods that both configure the UI and add the matchi
 
 ## Using rules in a Form Request
 
-The recommended approach is to create a `FormRequest` that delegates to the form class:
+The recommended approach is a `FormRequest` that uses the `UsesForm` trait and returns the form from `form()`. It
+takes the rules, the attribute names and the error bag from that form, prepares the input and returns normalized
+values:
 
 ```php
 <?php
@@ -52,34 +54,6 @@ namespace App\Http\Requests;
 
 use App\Forms\ProductForm;
 use Illuminate\Foundation\Http\FormRequest;
-
-class ProductFormRequest extends FormRequest
-{
-    public function rules(): array
-    {
-        return ProductForm::rules();
-    }
-}
-```
-
-Return the form's attribute names from `attributes()` too, so errors on a translatable field read "Title (English)"
-instead of "title.en" (see [Translatable](fields/translatable.md#friendly-attribute-names)):
-
-```php
-public function attributes(): array
-{
-    return ProductForm::attributes();
-}
-```
-
-### The `UsesForm` trait
-
-`UsesForm` gives the request both methods from one built form, so the form is built once and `rules()` and
-`attributes()` never drift apart:
-
-```php
-use App\Forms\ProductForm;
-use Illuminate\Foundation\Http\FormRequest;
 use TranquilTools\FormBuilder\Concerns\UsesForm;
 use TranquilTools\FormBuilder\FormConfig;
 
@@ -87,12 +61,37 @@ class ProductFormRequest extends FormRequest
 {
     use UsesForm;
 
+    public function authorize(): bool
+    {
+        return true;
+    }
+
     protected function form(): FormConfig
     {
         return ProductForm::make(category: $this->route('category'));
     }
 }
 ```
+
+[`make:form-request`](artisan-commands.md) generates this request. The form is built once, so `rules()` and
+`attributes()` never drift apart.
+
+### The `UsesForm` trait
+
+`UsesForm` gives the request, from one built form:
+
+- `rules()` and `attributes()` of the form. Errors on a translatable field read "Title (English)" instead of
+  "title.en" (see [Translatable](fields/translatable.md#friendly-attribute-names)).
+- The [error bag](#an-error-bag-per-form) of the form.
+- The same input preparation as `$form->validate()`, before the rules run: `uppercase()` on a `Text`, a `Tags` string
+  split into a list and the fields inside a `Repeater` row. A `Tags` value sent as `"a, b"` passes the `array` rule,
+  and the charset rule of an `uppercase()` field sees capitals. This needs `laravel-form-builder` 1.31.0.
+- Normalized values from `$request->validated()` and `$request->safe()`, as `$form->validate()` and
+  `$form->normalizeValues()` return them: sanitized `Wysiwyg` html, `Money` as an `int` or `null`, a `Date` with a
+  `timezone()` in the application timezone, `Tags` as a list and every locale of a `Translatable`. Normalizing twice
+  gives the same values, so code that passes `validated()` through `$form->normalizeValues()` keeps working, and
+  needs no longer do so. `validated('key', $default)` and `safe(['key'])` behave as in Laravel. This needs
+  `laravel-form-builder` 1.30.0.
 
 A request that adds rules of its own overrides `rules()` and starts from the built form:
 
@@ -106,14 +105,19 @@ public function rules(): array
 }
 ```
 
-If your form class accepts constructor arguments, pass them through `rules()` as well:
+A request with its own `prepareForValidation()` replaces the trait's. Call `$this->prepareFormInput()` in it to keep
+the input preparation of the form:
 
 ```php
-public function rules(): array
+protected function prepareForValidation(): void
 {
-    return ProductForm::rules(auth()->user());
+    $this->prepareFormInput();
+
+    $this->merge(['slug' => Str::slug($this->input('name'))]);
 }
 ```
+
+Outside a request, `FormConfig::prepareInput($request)` applies the same preparation to a request and returns it.
 
 Then use the request in your controller as normal:
 
@@ -125,6 +129,10 @@ public function store(ProductFormRequest $request): RedirectResponse
     return redirect()->route('products.index');
 }
 ```
+
+A request without `UsesForm` can still return `ProductForm::rules()` from `rules()` and `ProductForm::attributes()`
+from `attributes()`. It then gets none of the input preparation, normalization or error bag above: pass
+`validated()` through `$form->normalizeValues()` yourself.
 
 ## An error bag per form
 
@@ -140,12 +148,12 @@ public function store(Request $request): RedirectResponse
 }
 ```
 
-A `FormRequest` with `UsesForm` uses the bag of its form, and so does a request made by
-[`make:form-request`](artisan-commands.md), through `NewsletterForm::errorBag()`. When the form sets
-a bag it replaces the `$errorBag` of the request, also one from Laravel's `#[ErrorBag]` attribute. A request of your
-own that overrides `failedValidation()` sets `$this->errorBag` itself. The renderer sends the same bag with the submit,
-see [Two forms with the same fields](vue-usage.md#two-forms-with-the-same-fields). Without a bag the errors stay in
-the default bag.
+A `FormRequest` with `UsesForm`, which includes a request made by [`make:form-request`](artisan-commands.md), uses the
+bag of its form. When the form sets a bag it replaces the `$errorBag` of the request, also one from Laravel's
+`#[ErrorBag]` attribute. A request of your own that overrides `failedValidation()` sets `$this->errorBag` itself. The
+renderer sends the same bag with the submit, see
+[Two forms with the same fields](vue-usage.md#two-forms-with-the-same-fields). Without a bag the errors stay in the
+default bag.
 
 A bag on the server needs a client that sends the same bag. `<Form>` does that from the schema. A hand-written
 `router.post()` or `useForm()` without `errorBag: 'newsletter'` gets `errors.newsletter` instead of `errors.email` and

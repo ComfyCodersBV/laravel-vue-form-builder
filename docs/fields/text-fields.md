@@ -23,7 +23,7 @@ Text::make('name')
 | `->email()` | Shorthand for `->type('email')` |
 | `->password()` | Shorthand for `->type('password')` |
 | `->charset(string)` | Only accept these characters, see [Restricting the characters](#restricting-the-characters) |
-| `->uppercase()` | Turn the text into capitals while typing |
+| `->uppercase()` | Turn the text into capitals while typing. `validate()` and a `FormRequest` with `UsesForm` upper-case it on the server too |
 | `->suggestions(iterable)` | Offer these values while typing, see [Suggestions](#suggestions) |
 
 ### Restricting the characters
@@ -44,9 +44,10 @@ Text::make('container')
 - `->charset()` adds a `Charset` rule (`TranquilTools\FormBuilder\Rules\Charset`) that checks the same class on the
   server (`/^[class]*$/u`) and fails with the `validation.regex` message. An empty value passes; add `required` for
   that. A class that is no valid regular expression throws an `InvalidArgumentException`.
-- `FormConfig::validate()` upper-cases the value of an `->uppercase()` field before it validates, also inside a
-  repeater, so the charset rule sees capitals. A `FormRequest` that only uses the form's `rules()` gets no such step:
-  upper-case the input yourself in its `prepareForValidation()`.
+- `FormConfig::validate()` and a `FormRequest` with `UsesForm` upper-case the value of an `->uppercase()` field before
+  they validate, also inside a repeater, so the charset rule sees capitals. The request needs `laravel-form-builder`
+  1.31.0. A `FormRequest` that only uses the form's `rules()` gets no such step: upper-case the input yourself in its
+  `prepareForValidation()`, or switch it to `UsesForm`.
 - The class is used by PHP and by the browser (with the `u` flag). Stick to what both read the same: ranges, single
   characters and escapes such as `\-` or `\s`.
 - A `->mask()` (fixed patterns such as `99-AA-99`) is not supported.
@@ -217,9 +218,10 @@ Tags::make('to')
 - `->suggestions($url)` fetches `GET {url}?q=...` while typing (debounced) and expects `[{ "value": "...", "label": "..." }]`.
   The arrow keys move through the list and Enter picks the highlighted suggestion. The field works without it.
 - `->max(int)` limits the number of chips and adds a `max:` rule.
-- The field is `nullable` and `array` unless `->required()`. `FormConfig::validate()` and `normalizeValues()` also accept
-  a comma, semicolon or newline separated string, so values stored by a former `Text` field keep working; `fill()` with
-  such a string shows it as chips. A FormRequest using `rules()` gets the array rules and needs an array.
+- The field is `nullable` and `array` unless `->required()`. `FormConfig::validate()`, `normalizeValues()` and a
+  `FormRequest` with `UsesForm` also accept a comma, semicolon or newline separated string, so values stored by a former
+  `Text` field keep working; `fill()` with such a string shows it as chips. The request needs `laravel-form-builder`
+  1.31.0. A FormRequest that only uses `rules()` gets the array rules and needs an array.
 - Each entry is named after the label in validation messages: "The To field must be a valid email address."
 
 ---

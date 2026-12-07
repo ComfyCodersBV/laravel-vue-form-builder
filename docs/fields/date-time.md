@@ -407,8 +407,9 @@ value with its UTC offset: `2026-10-11T14:30:00+02:00`. A value that comes in wi
 `2026-10-11T12:30:00.000000Z`) is shown in the field's timezone; a value without one is read in the application
 timezone (`config('app.timezone')`), which the schema sends along as `serverTimezone`.
 
-`FormConfig::validate()` (and `AbstractForm::validate()`) converts these values to the application timezone as
-`Y-m-d H:i:s`, ready for an Eloquent `datetime` column. Validating through a FormRequest instead? Convert yourself with
+`FormConfig::validate()` (and `AbstractForm::validate()`) and a `FormRequest` with `UsesForm` (from
+`laravel-form-builder` 1.30.0) convert these values to the application timezone as `Y-m-d H:i:s`, ready for an
+Eloquent `datetime` column. A FormRequest without `UsesForm`? Convert yourself with
 `$form->normalizeValues($request->validated())` or a single field's `->normalizeValue($value)`.
 
 Set a default for every field in `config/form-builder.php` under `dates.timezone`; `->timezone()` on a field wins over

@@ -25,7 +25,8 @@ Money::make('price_cents')
 ## Validation
 
 The field validates `integer` (plus your own rules and the bounds) and is `nullable` unless `->required()`.
-`FormConfig::validate()` and `normalizeValues()` hand back an `int` or `null`:
+`FormConfig::validate()`, `normalizeValues()` and `validated()` and `safe()` of a `FormRequest` with `UsesForm` (from
+`laravel-form-builder` 1.30.0) hand back an `int` or `null`:
 
 ```php
 $validated = ProductForm::make()->validate($request);

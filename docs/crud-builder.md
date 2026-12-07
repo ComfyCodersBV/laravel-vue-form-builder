@@ -30,8 +30,9 @@ For the form side of a resource, it generates:
   columns get neither. Columns of any other type, such as `json` or `uuid`, are skipped and added by hand. The columns
   `id`, `password`, `remember_token`, `email_verified_at`, `created_at`, `updated_at` and `deleted_at` are never
   added to the form.
-- **A FormRequest backed by the form.** `app/Http/Requests/ProductRequest.php` returns `ProductForm::rules()`, the
-  same approach as [`make:form-request`](artisan-commands.md), so the rules stay in the form class.
+- **A FormRequest backed by the form.** `app/Http/Requests/ProductRequest.php` is made by
+  [`make:form-request`](artisan-commands.md): it uses `UsesForm` with `ProductForm`, so the rules stay in the form
+  class and `$request->validated()` returns normalized values (laravel-form-builder 1.31.0 and later).
 - **Controller actions that build the form.** `create()` and `edit()` call `ProductForm::make()`, set the action and
   method, and fill the form from the model on edit. `store()` and `update()` save `$request->validated()`.
 - **A create/edit page.** `Products/Form.vue` renders the `Form` component with the schema, and an optional delete
