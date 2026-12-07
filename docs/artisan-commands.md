@@ -120,8 +120,9 @@ input preparation before the rules and the normalized `validated()` and `safe()`
 
 A request generated before 1.31.0 has its own `rules()`, `attributes()` and `failedValidation()` and keeps working,
 without the input preparation and the normalized values. Switch it to `UsesForm` by hand to get them: add
-`use UsesForm;`, a `form()` method that returns the form, and remove `rules()`, `attributes()` and `failedValidation()` where present. An app that published
-`stubs/form-request.stub` keeps generating the old request until it updates that stub.
+`use UsesForm;`, a `form()` method that returns the form, and remove `rules()`, `attributes()` and
+`failedValidation()` where present. An app that published `stubs/form-request.stub` keeps generating the old request
+until it updates that stub.
 
 `authorize()` returns `true`. Replace it with a real check, such as a policy call, before you use the request on a
 route that needs a permission.

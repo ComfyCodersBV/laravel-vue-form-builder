@@ -63,7 +63,8 @@ public function attributes(): array
 }
 ```
 
-`$form->getAttributes()` returns the same array, and attributes you pass to `validate()` win over it: `->validate($request, [], ['title.nl' => 'Dutch title'])`.
+`$form->getAttributes()` returns the same array, and attributes you pass to `validate()` win over it:
+`->validate($request, [], ['title.nl' => 'Dutch title'])`.
 
 Locale names come from the field's own `->localeLabels()` first, then from
 `config('form-builder.translatable.locale_names')` (`['nl' => 'Vlaams']`), then from the package translations (English
