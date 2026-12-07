@@ -122,7 +122,8 @@ export function valuesInRows(
         return []
     }
 
-    const valueKey = path[path.length - 1].optionValue ?? 'id'
+    const field = path[path.length - 1]
+    const valueKey = field.searchUrl ? 'value' : field.optionValue ?? 'id'
 
     return rows
         .filter((row) => {
