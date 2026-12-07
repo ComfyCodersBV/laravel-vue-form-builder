@@ -73,6 +73,10 @@ Date::make('published_at')
     ->enableTime()
 ```
 
+`->enableTime(false)` switches an earlier `enableTime()` off again, also on a `DateTime` field, the same as
+`range(false)` and `touchPicker(false)`. The field then shows and validates as a plain date. This needs
+`laravel-form-builder` 1.27.3.
+
 ### Min and max date
 
 Restrict selectable dates. Pass a date string in `Y-m-d` format, or any format recognized by the date picker:

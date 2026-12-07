@@ -2,6 +2,9 @@
 
 All notable changes to `laravel-vue-form-builder` will be documented in this file.
 
+## 1.32.1 - 2026-12-07
+* Document that `->enableTime(false)` switches an earlier `enableTime()` off, that `Translatable` names a locale `intl` does not know after its upper-cased code (`xx_YY` gives "XX_YY"), and that the `form-builder.key_value.masked_key_pattern` default is read when the schema is built, so a change after `make()` counts and `->maskedKeyPattern()` still wins. Needs `tranquil-tools/laravel-form-builder` 1.27.3.
+
 ## 1.32.0 - 2026-12-07
 * A select with `uniqueInRepeater` inside a repeater hides the options that another row of the same repeater chose in that field, and shows them again once that row picks something else or is removed. The row's own value stays visible. A multiple select hides every value of the other rows, a group whose options are all taken loses its heading, and a row whose select is hidden by its condition does not count. `SelectField` takes the hidden values as the new `takenValues` prop. Needs `tranquil-tools/laravel-form-builder` 1.28.0.
 * Document `->uniqueInRepeater()` and that `distinct` stays the server check.

@@ -80,7 +80,8 @@ KeyValue::make('credentials')
 The default pattern (`password|secret|token`) lives in `config/form-builder.php`
 under `key_value.masked_key_pattern` — a plain regex source (no delimiters, matched
 case-insensitively). Publish the config and change it to affect every `KeyValue`
-field in the app:
+field in the app. The config is read when the schema is built, so a change after `KeyValue::make()` still counts
+(from `laravel-form-builder` 1.27.3):
 
 ```php
 // config/form-builder.php
