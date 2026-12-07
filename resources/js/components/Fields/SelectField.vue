@@ -15,7 +15,7 @@ import { computed, nextTick, onBeforeUnmount, ref, watch } from 'vue';
 import { useFieldId } from '../../lib/field-id';
 import { useFormMessages } from '../../lib/messages'
 import { suggestionsRequestUrl } from '../../lib/tags'
-import { codeWidth, groupOptions, hasGroups, isSelectable, optionMatches, toOptions, type SelectOption } from '../../lib/options'
+import { codeWidth, groupOptions, hasGroups, isSelectable, optionMatches, toOptions, withoutTakenValues, type SelectOption } from '../../lib/options'
 import OptionContent from './OptionContent.vue'
 
 type Option = SelectOption;
@@ -43,6 +43,8 @@ interface SelectProps extends Field {
     selectedLabel?: string;
     searchUrl?: string;
     selected?: Option | null;
+    uniqueInRepeater?: boolean;
+    takenValues?: Array<string>;
 }
 
 const props = withDefaults(defineProps<SelectProps>(), {
@@ -70,6 +72,8 @@ const props = withDefaults(defineProps<SelectProps>(), {
     selectedLabel: undefined,
     searchUrl: undefined,
     selected: undefined,
+    uniqueInRepeater: false,
+    takenValues: () => [],
 });
 
 const emit = defineEmits<{ 'update:modelValue': [any] }>();
@@ -141,7 +145,7 @@ const remoteSelected = ref<Option | null>(null);
 const isSearching = ref(false);
 const searchFailed = ref(false);
 
-const optionsList = computed<Option[]>(() => {
+const allOptions = computed<Option[]>(() => {
     if (searchesUrl.value) {
         return toOptions(remoteResults.value, 'label', 'value', undefined, props.optionCode ? 'code' : undefined);
     }
@@ -152,6 +156,12 @@ const optionsList = computed<Option[]>(() => {
 
     return toOptions(props.options, optionLabel.value, optionValue.value, props.optionOrder, props.optionCode);
 });
+
+const optionsList = computed<Option[]>(() => withoutTakenValues(
+    allOptions.value,
+    props.takenValues!,
+    props.multiple ? selectedLocal.value : [internalKey.value],
+));
 
 const optionGroups = computed(() => groupOptions(optionsList.value));
 

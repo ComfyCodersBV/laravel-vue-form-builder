@@ -1,5 +1,11 @@
+import type { InjectionKey } from 'vue'
 import type { Field } from '../types/form-builder'
+import { conditionData, meetsCondition } from './conditions'
 import { carriesValue, flattenFields, holdsList } from './fields'
+
+export type ValuesInOtherRows = (name: string, ownRow: object) => string[]
+
+export const valuesInOtherRowsKey: InjectionKey<ValuesInOtherRows> = Symbol('form-builder-values-in-other-rows')
 
 export function emptyRowValue(field: Field): any {
     if (field.type === 'repeater') {
@@ -59,4 +65,53 @@ export function withoutPickedFiles(field: Field, value: any): any {
 
         return cleared
     })
+}
+
+function pathTo(fields: Field[], name: string): Field[] | null {
+    for (const field of fields) {
+        if (field.type === 'section' || field.type === 'step') {
+            const inner = pathTo(field.fields ?? [], name)
+
+            if (inner) {
+                return [field, ...inner]
+            }
+
+            continue
+        }
+
+        if (field.name === name) {
+            return [field]
+        }
+    }
+
+    return null
+}
+
+function chosenValues(value: unknown): string[] {
+    const values = Array.isArray(value) ? value : [value]
+
+    return values
+        .filter((item) => item !== null && item !== undefined && item !== '')
+        .map(String)
+}
+
+export function valuesInRows(
+    rows: Record<string, any>[],
+    fields: Field[],
+    conditionFields: Field[],
+    name: string,
+): string[] {
+    const path = pathTo(fields, name)
+
+    if (!path) {
+        return []
+    }
+
+    return rows
+        .filter((row) => {
+            const data = conditionData({ ...row, $processing: false }, conditionFields)
+
+            return path.every((field) => meetsCondition(field, data))
+        })
+        .flatMap((row) => chosenValues(row[name]))
 }

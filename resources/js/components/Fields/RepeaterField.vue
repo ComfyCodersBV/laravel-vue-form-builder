@@ -12,7 +12,7 @@ import FormRenderer from '../FormRenderer.vue'
 import { useFormMessages } from '../../lib/messages'
 import { useFieldId } from '../../lib/field-id'
 import { carriesValue, flattenFields, formFieldsKey } from '../../lib/fields'
-import { blankRepeaterRow, emptyRowValue, minimumRepeaterRows } from '../../lib/repeater'
+import { blankRepeaterRow, emptyRowValue, minimumRepeaterRows, valuesInOtherRowsKey, valuesInRows } from '../../lib/repeater'
 import { DEFAULT_THEME, mergeTheme, themeKey } from '../../lib/theme'
 import RequiredMark from './RequiredMark.vue'
 
@@ -184,7 +184,15 @@ function rowForm(row: Record<string, any>) {
     return proxy
 }
 
-provide(formFieldsKey, [...inject(formFieldsKey, []), ...props.fields])
+const rowFields = [...inject(formFieldsKey, []), ...props.fields]
+
+provide(formFieldsKey, rowFields)
+
+provide(valuesInOtherRowsKey, (name: string, ownRow: object): string[] => {
+    const own = toRaw(ownRow)
+
+    return valuesInRows(rows.value.filter((row) => toRaw(row) !== own), props.fields, rowFields, name)
+})
 
 const formTheme = inject(themeKey, computed(() => DEFAULT_THEME))
 
