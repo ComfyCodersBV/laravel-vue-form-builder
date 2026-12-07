@@ -95,15 +95,41 @@ describe('file field with a list of current files', () => {
                     name: 'avatar',
                     type: 'file',
                     preview: true,
-                    currentUrl: 'data:image/svg+xml;base64,PHN2Zz48L3N2Zz4=',
-                    currentName: 'avatar.svg',
+                    currentUrl: 'data:image/png;base64,AAAA',
+                    currentName: 'avatar.png',
                 }),
             },
         })
 
         expect(wrapper.find('[data-current-file] img').exists()).toBe(true)
         expect(wrapper.find('[data-current-file] a').exists()).toBe(false)
-        expect(wrapper.find('[data-current-file]').text()).toContain('avatar.svg')
+        expect(wrapper.find('[data-current-file]').text()).toContain('avatar.png')
+    })
+
+    it.each([
+        'data:image/svg+xml;base64,PHN2Zz48L3N2Zz4=',
+        'DATA:IMAGE/SVG+XML,<svg onload=alert(1)>',
+        ' data:image/svg+xml;charset=utf-8,<svg/>',
+        'data:image/s\tvg+xml,<svg/>',
+    ])('shows no current file for the svg data url %j', (currentUrl) => {
+        const wrapper = mount(Form, {
+            props: {
+                schema: schemaWith({ name: 'avatar', type: 'file', preview: true, currentUrl, currentName: 'avatar.svg' }),
+            },
+        })
+
+        expect(wrapper.find('[data-current-file]').exists()).toBe(false)
+        expect(wrapper.find('img').exists()).toBe(false)
+    })
+
+    it('keeps a thumbnail for an https svg file', () => {
+        const wrapper = mount(Form, {
+            props: {
+                schema: schemaWith({ name: 'logo', type: 'file', preview: true, currentUrl: 'https://cdn.example.com/logo.svg' }),
+            },
+        })
+
+        expect(wrapper.find('[data-current-file] img').attributes('src')).toBe('https://cdn.example.com/logo.svg')
     })
 
     it('lists a data image entry by name without a link', () => {

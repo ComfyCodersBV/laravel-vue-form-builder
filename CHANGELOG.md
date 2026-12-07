@@ -2,6 +2,9 @@
 
 All notable changes to `laravel-vue-form-builder` will be documented in this file.
 
+## 1.32.2 - 2026-12-07
+* `isSafeFileUrl` only accepts a `data:` URL for a raster image (`png`, `jpeg`, `gif`, `webp`, `avif`, `bmp` or `x-icon`), after the same trimming of control characters and removal of tabs and line breaks as `isSafeHref`. An SVG data URL, also in capitals, with whitespace or control characters, or with parameters, is refused, so a `File` field shows no current file and no thumbnail for it. An `https` URL to an `.svg` file still gets a thumbnail. Matches `tranquil-tools/laravel-form-builder` 1.28.2.
+
 ## 1.32.1 - 2026-12-07
 * Document that `->enableTime(false)` switches an earlier `enableTime()` off, that `Translatable` names a locale `intl` does not know after its upper-cased code (`xx_YY` gives "XX_YY"), and that the `form-builder.key_value.masked_key_pattern` default is read when the schema is built, so a change after `make()` counts and `->maskedKeyPattern()` still wins. Needs `tranquil-tools/laravel-form-builder` 1.27.3.
 

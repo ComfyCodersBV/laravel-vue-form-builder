@@ -99,13 +99,15 @@ File::make('contract')
 ```
 
 The name defaults to the last segment of the URL. A URL ending in an image extension (`jpg`, `png`, `webp`, `svg`, …)
-or a `data:image/` URL gets a thumbnail; `->preview(false)` keeps it to the link.
+or a raster image data URL gets a thumbnail; `->preview(false)` keeps it to the link.
 
 A current URL gets the same check as a radio link: a relative URL, an `http`, `https`, `mailto` or `tel` URL, or a
-`data:image/` URL. Any other URL, such as `javascript:`, is left out by the core and ignored by the renderer, so a
-`File` shows no current file and a `Files` entry shows its name without a link. A `data:image/` URL shows as a
+data URL for a raster image (`data:image/png`, `jpeg`, `gif`, `webp`, `avif`, `bmp` or `x-icon`). Any other URL, such
+as `javascript:` or an SVG data URL (`data:image/svg+xml`), is left out by the core and ignored by the renderer, so a
+`File` shows no current file and a `Files` entry shows its name without a link. A raster image data URL shows as a
 thumbnail only, without a link to open it (`tranquil-tools/laravel-form-builder` 1.26.4 and `laravel-vue-form-builder`
-1.29.1).
+1.29.1). SVG data URLs are refused since `tranquil-tools/laravel-form-builder` 1.28.2 and `laravel-vue-form-builder`
+1.32.2.
 
 ### Removing the current file
 
