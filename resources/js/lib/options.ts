@@ -94,6 +94,17 @@ export function toOptions(
         : { value, label: String(map[value]) })
 }
 
+export function withoutTakenValues(options: SelectOption[], taken: string[], own: Array<string | number>): SelectOption[] {
+    if (taken.length === 0) {
+        return options
+    }
+
+    const hidden = new Set(taken)
+    const kept = new Set(own.map(String))
+
+    return options.filter((option) => option.separator || kept.has(String(option.value)) || !hidden.has(String(option.value)))
+}
+
 export function groupOptions(options: SelectOption[]): OptionGroup[] {
     return options.reduce<OptionGroup[]>((groups, option) => {
         const label = option.group ?? null

@@ -6,6 +6,7 @@ import { hideLabelKey } from '../lib/label'
 import { SlotOutlet } from '../lib/slot-outlet'
 import { fieldMetaKey } from '../lib/field-meta'
 import { dependentOptionsFor } from '../lib/options'
+import { valuesInOtherRowsKey } from '../lib/repeater'
 import type { Field } from '../types/form-builder'
 
 import Button from './Fields/Button.vue'
@@ -96,8 +97,11 @@ function extraProps(): Record<string, any> {
         return { entryErrors: entryErrorsFor(field.name ?? '') }
     }
 
-    if (field.type === 'select' && field.dependentOptions) {
-        return { options: dependentOptionsFor(field.dependentOptions, form[field.dependentOptions.field]) }
+    if (field.type === 'select' && (field.dependentOptions || field.uniqueInRepeater)) {
+        return {
+            ...(field.dependentOptions ? { options: dependentOptionsFor(field.dependentOptions, form[field.dependentOptions.field]) } : {}),
+            ...(field.uniqueInRepeater ? { takenValues: takenValues(field.name) } : {}),
+        }
     }
 
     if (field.type === 'date' && (field.minDateFrom || field.maxDateFrom)) {
@@ -119,6 +123,12 @@ function extraProps(): Record<string, any> {
     }
 
     return { removeRequested: form[field.removeFlag] }
+}
+
+const valuesInOtherRows = inject(valuesInOtherRowsKey, undefined)
+
+function takenValues(name: string | undefined): string[] {
+    return name && valuesInOtherRows ? valuesInOtherRows(name, form) : []
 }
 
 function linkedDate(name: string | undefined): string | undefined {

@@ -74,6 +74,7 @@ export interface Field {
     options?: Record<string, string> | Array<FieldOption> | Array<string | number> | WysiwygEditorOptions
     optionOrder?: Array<string | number>
     dependentOptions?: { field: string; options: Record<string, Array<unknown>> | Array<Array<unknown>> }
+    uniqueInRepeater?: boolean
     fields?: Field[]
     attrs?: Record<string, unknown>
     append?: string

@@ -2,6 +2,10 @@
 
 All notable changes to `laravel-vue-form-builder` will be documented in this file.
 
+## 1.32.0 - 2026-12-07
+* A select with `uniqueInRepeater` inside a repeater hides the options that another row of the same repeater chose in that field, and shows them again once that row picks something else or is removed. The row's own value stays visible. A multiple select hides every value of the other rows, a group whose options are all taken loses its heading, and a row whose select is hidden by its condition does not count. `SelectField` takes the hidden values as the new `takenValues` prop. Needs `tranquil-tools/laravel-form-builder` 1.28.0.
+* Document `->uniqueInRepeater()` and that `distinct` stays the server check.
+
 ## 1.31.0 - 2026-12-05
 * A date field with `minDateFrom` or `maxDateFrom` greys out the days before (or after) the day of the current value of that other field, and follows it as it changes. The day itself stays selectable. Next to a fixed `minDate` or `maxDate` the stricter bound wins, and an empty or unreadable other field falls back to the fixed bound or to no limit. Inside a repeater the name points to a field in the same row. Both the regular and the touch picker take the bound as the new `linkedMinDate` and `linkedMaxDate` props. Needs `tranquil-tools/laravel-form-builder` 1.27.0.
 * Document `->minDateFrom()` and `->maxDateFrom()`, their server-side check with `->validateBounds()` and the new picker props.

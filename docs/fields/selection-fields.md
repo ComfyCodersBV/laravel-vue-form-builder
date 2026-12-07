@@ -150,6 +150,34 @@ other field, for a multiple select every value. Inside a `Repeater` the other fi
 boolean value of the other field (checkbox or toggle) matches the keys `1` and `0`. A
 dependent select cannot also use `->searchUrl()`.
 
+### Unique within a repeater
+
+`->uniqueInRepeater()` on a select inside a [repeater](repeater.md) hides an option from a row once another row of
+the same repeater chose it in the same field. The row's own value always stays in its list, and an option shows again
+as soon as the other row picks something else or is removed.
+
+```php
+Repeater::make('lines')->fields([
+    Select::make('product_id')
+        ->options($products)
+        ->searchable()
+        ->uniqueInRepeater()
+        ->rules(['required', 'distinct']),
+    Number::make('quantity'),
+])
+```
+
+- With `->multiple()` every value another row chose is hidden.
+- It works with `->optionGroups()` (a group whose options are all taken loses its heading), `->optionsFor()`,
+  `->searchable()` and `->searchUrl()` results alike.
+- A row whose select is hidden by `->if()` or a server condition does not count: its value is not submitted.
+- Only rows of the same repeater count. In a nested repeater the rows of the inner repeater are compared with each
+  other.
+- It is a help in the form only and adds no rule. Add `distinct` to the sub-field to refuse a value chosen twice on
+  the server. `->uniqueInRepeater(false)` removes the flag again.
+
+Requires `tranquil-tools/laravel-form-builder` 1.28 and `laravel-vue-form-builder` 1.32 or newer.
+
 ### Multi-select
 
 ```php

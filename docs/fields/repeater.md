@@ -111,6 +111,8 @@ example above contributes the following to `Form::rules()`:
 - `->min(1)` and `->max(5)` add `min:1` and `max:5` after the `array` rule of the repeater, so the server checks the
   number of rows too: `'ingredients' => ['array', 'min:1', 'max:5']`.
 - With `labelsAsAttributes()` a sub-field is named after its label in messages: `'ingredients.*.name' => 'Name'`.
+- To let a select pick each option only once over all rows, add `distinct` to its rules, and `->uniqueInRepeater()`
+  to hide the options other rows already chose, see [Unique within a repeater](selection-fields.md#unique-within-a-repeater).
 
 These hold from `tranquil-tools/laravel-form-builder` 1.26.5.
 
