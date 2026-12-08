@@ -17,6 +17,10 @@ Select::make('country')
     ->required()
 ```
 
+A select without options still opens, with "No options" ("Geen opties") instead of an empty list. That includes a select
+[unique within a repeater](#unique-within-a-repeater) whose options the other rows have all taken. The text is the
+`noOptions` message, see [Translations](../vue-usage.md#translations).
+
 ### Populating from a model
 
 ```php

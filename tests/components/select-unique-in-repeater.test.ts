@@ -27,6 +27,12 @@ async function open(row: number, name = 'product_id', prefix = 'order-lines'): P
     await flushPromises()
 }
 
+async function openPlain(row: number): Promise<void> {
+    document.body.querySelector<HTMLButtonElement>(`button[id="order-lines-${row}-product_id"]`)!
+        .dispatchEvent(new KeyboardEvent('keydown', { key: 'Enter', bubbles: true }))
+    await flushPromises()
+}
+
 async function close(): Promise<void> {
     document.body.dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape' }))
     await flushPromises()
@@ -71,6 +77,25 @@ describe('select unique in its repeater', () => {
 
         await open(2)
         expect(optionLabels()).toEqual(['Cherry'])
+    })
+
+    it('says a plain select has no options left once the other rows took them all', async () => {
+        mount(Form, {
+            attachTo: document.body,
+            props: {
+                schema: schemaWith(
+                    [productSelect({ searchable: false })],
+                    [{ product_id: '1' }, { product_id: '2' }, { product_id: '3' }, { product_id: '' }],
+                ),
+            },
+        })
+
+        await openPlain(0)
+        expect(document.body.querySelector('[data-select-empty]')).toBeNull()
+        await close()
+
+        await openPlain(3)
+        expect(document.body.querySelector('[data-select-empty]')?.textContent?.trim()).toBe('No options')
     })
 
     it('shows an option again once its row picks another one', async () => {

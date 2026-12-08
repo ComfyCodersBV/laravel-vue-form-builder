@@ -173,6 +173,8 @@ const optionGroups = computed(() => groupOptions(optionsList.value));
 
 const isGrouped = computed(() => hasGroups(optionsList.value));
 
+const hasSelectableOptions = computed(() => optionsList.value.some((option) => !option.separator));
+
 const selectedOption = computed<Option | null>(() => {
     if (!internalKey.value) return null;
 
@@ -517,6 +519,9 @@ const inputId = useFieldId(() => props.name);
                                 </SelectItem>
                             </template>
                         </template>
+                        <div v-if="!hasSelectableOptions" role="status" class="px-2 py-3 text-xs text-muted-foreground" data-select-empty>
+                            {{ messages.noOptions }}
+                        </div>
                     </SelectContent>
                     <input v-if="props.name" type="hidden" :name="props.name" :value="internalKey" />
                 </Select>

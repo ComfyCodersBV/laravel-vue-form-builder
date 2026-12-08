@@ -2,6 +2,9 @@
 
 All notable changes to `laravel-vue-form-builder` will be documented in this file.
 
+## 1.32.6 - 2026-12-08
+* A plain `Select` without options shows "No options" ("Geen opties") when opened, instead of an empty list. The text is the new `noOptions` message.
+
 ## 1.32.5 - 2026-12-07
 * Buttons that fall back to `--radius-md` now fall back further to `calc(var(--radius) - 2px)` and then `0.375rem`, so they keep their rounded corners in applications that do not define `--radius-md` as a CSS variable, such as Tailwind 3 or a Tailwind 4 theme from a JavaScript config.
 

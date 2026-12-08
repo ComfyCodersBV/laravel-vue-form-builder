@@ -20,6 +20,13 @@ async function open(wrapper: ReturnType<typeof mount>, name: string): Promise<vo
     await flushPromises()
 }
 
+async function openPlain(wrapper: ReturnType<typeof mount>, name: string): Promise<void> {
+    const trigger = wrapper.find(`button[id="options-${name}"]`)
+
+    await trigger.trigger('keydown', { key: 'Enter' })
+    await flushPromises()
+}
+
 function optionLabels(): string[] {
     return Array.from(document.body.querySelectorAll<HTMLButtonElement>('.max-h-64 button')).map((button) => button.textContent?.trim() ?? '')
 }
@@ -289,5 +296,18 @@ describe('select options', () => {
         await search('rent 8020')
 
         expect(optionCodes()).toEqual(['8020'])
+    })
+
+    it('tells the user a plain select has no options instead of opening an empty list', async () => {
+        const wrapper = mount(Form, {
+            attachTo: document.body,
+            props: {
+                schema: schemaWith([{ name: 'greeting', type: 'select', options: [] }]),
+            },
+        })
+
+        await openPlain(wrapper, 'greeting')
+
+        expect(document.body.querySelector('[data-select-empty]')?.textContent?.trim()).toBe('No options')
     })
 })

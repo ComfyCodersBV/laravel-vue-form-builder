@@ -15,6 +15,7 @@ export interface FormMessages {
     clearAll: string;
     search: string;
     noResults: string;
+    noOptions: string;
     chooseOption: string;
     select: string;
     selected: string;
@@ -78,6 +79,7 @@ export const en: FormMessages = {
     clearAll: 'Clear',
     search: 'Search...',
     noResults: 'No results',
+    noOptions: 'No options',
     chooseOption: 'Choose an option',
     select: 'Select...',
     selected: 'Selected',
@@ -141,6 +143,7 @@ export const nl: FormMessages = {
     clearAll: 'Wissen',
     search: 'Zoeken...',
     noResults: 'Geen resultaten',
+    noOptions: 'Geen opties',
     chooseOption: 'Kies een optie',
     select: 'Selecteer...',
     selected: 'Geselecteerd',
