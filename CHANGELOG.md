@@ -2,6 +2,9 @@
 
 All notable changes to `laravel-vue-form-builder` will be documented in this file.
 
+## 1.32.7 - 2026-12-22
+* Update npm dev dependencies for security advisories (Vite, parse5, semver)
+
 ## 1.32.6 - 2026-12-08
 * A plain `Select` without options shows "No options" ("Geen opties") when opened, instead of an empty list. The text is the new `noOptions` message.
 
