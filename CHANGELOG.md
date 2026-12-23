@@ -2,7 +2,8 @@
 
 All notable changes to `laravel-vue-form-builder` will be documented in this file.
 
-## 1.32.7 - 2026-12-22
+## 1.32.7 - 2026-12-23
+* Update es-toolkit (npm dev dependency) for a security advisory
 * Update npm dev dependencies for security advisories (Vite, parse5, semver)
 * Update Vite in the test fixtures for a security advisory
 
