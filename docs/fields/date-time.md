@@ -438,9 +438,15 @@ Calling `->min()` or `->max()` again replaces the earlier bound.
 
 ### Clearable
 
-A time field that is not required shows a cross inside the field, on the right, that empties it. It is hidden while the field is empty, disabled or readonly. Override that with `->clearable(bool)`:
+A date or time field that is not required shows a cross inside the field, on the right, that empties it. It is hidden while the field is empty, disabled or readonly. A `range()` field loses both its start and its end. Override that with `->clearable(bool)`:
 
 ```php
 Time::make('starts_at')
     ->clearable(false)
+
+Date::make('due_on')
+    ->clearable(false)
 ```
+
+The cross on a date field requires `laravel-vue-form-builder` 1.33 or newer. A [touch picker](#touch-picker) has a
+"Clear" button in its sheets instead.

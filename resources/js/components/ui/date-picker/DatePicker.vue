@@ -2,7 +2,7 @@
 import { ref, computed, watch } from 'vue'
 import { Button } from '../button/index'
 import { Popover, PopoverContent, PopoverTrigger } from '../popover/index'
-import { Calendar as CalendarIcon, ChevronLeft, ChevronRight, Clock } from '@lucide/vue'
+import { Calendar as CalendarIcon, ChevronLeft, ChevronRight, Clock, X } from '@lucide/vue'
 import { useFormMessages } from '../../../lib/messages'
 import { resolveTimezone } from '../../../lib/timezone'
 import type { DisabledDate } from '../../../lib/dates'
@@ -34,6 +34,7 @@ interface Props {
   disabledDates?: DisabledDate[]
   markedDates?: MarkedDate[]
   markedDatesUrl?: string
+  clearable?: boolean
 }
 
 const props = withDefaults(defineProps<Props>(), {
@@ -57,6 +58,7 @@ const props = withDefaults(defineProps<Props>(), {
   disabledDates: () => [],
   markedDates: () => [],
   markedDatesUrl: undefined,
+  clearable: false,
 })
 
 const messageContext = useFormMessages()
@@ -175,6 +177,25 @@ function setSelected(d: Date) {
   })
 }
 
+const field = ref<HTMLElement | null>(null)
+const isFilled = computed(() => props.range ? Boolean(selectedStart.value || selectedEnd.value) : Boolean(selected.value))
+const canClear = computed(() => props.clearable && !props.disabled && !props.readonly && isFilled.value)
+
+function clear(): void {
+  open.value = false
+  field.value?.querySelector('button')?.focus()
+
+  if (props.range) {
+    selectedStart.value = null
+    selectedEnd.value = null
+    emit('update:modelValue', { start: null, end: null })
+    return
+  }
+
+  selected.value = null
+  emit('update:modelValue', null)
+}
+
 function prevMonth() {
   if (viewMonth.value === 0) { viewMonth.value = 11; viewYear.value -= 1 } else { viewMonth.value -= 1 }
 }
@@ -251,23 +272,36 @@ defineOptions({ inheritAttrs: false })
 
 <template>
   <Popover v-model:open="open">
-    <PopoverTrigger as-child>
-      <Button v-bind="$attrs" :id="props.id" variant="outline" type="button" class="w-full justify-start rounded-md text-left font-normal" :disabled="props.disabled || props.readonly">
-        <CalendarIcon class="mr-2 h-4 w-4" />
-        <template v-if="!props.range">
-          <span v-if="selected">{{ formatDisplay(selected, props.format, props.enableTime, props.locale) }}</span>
-          <span v-else class="text-muted-foreground">{{ props.placeholder ?? messages.pickDate }}</span>
-        </template>
-        <template v-else>
-          <span v-if="selectedStart || selectedEnd">
-            {{ selectedStart ? formatDisplay(selectedStart, props.format, props.enableTime, props.locale) : '…' }}
-            –
-            {{ selectedEnd ? formatDisplay(selectedEnd, props.format, props.enableTime, props.locale) : '…' }}
-          </span>
-          <span v-else class="text-muted-foreground">{{ props.placeholder ?? messages.pickPeriod }}</span>
-        </template>
-      </Button>
-    </PopoverTrigger>
+    <div ref="field" :class="props.clearable ? 'flex w-full items-center' : 'contents'">
+      <PopoverTrigger as-child>
+        <Button v-bind="$attrs" :id="props.id" variant="outline" type="button" :class="cn('w-full justify-start rounded-md text-left font-normal', canClear ? 'pr-9' : '')" :disabled="props.disabled || props.readonly">
+          <CalendarIcon class="mr-2 h-4 w-4" />
+          <template v-if="!props.range">
+            <span v-if="selected">{{ formatDisplay(selected, props.format, props.enableTime, props.locale) }}</span>
+            <span v-else class="text-muted-foreground">{{ props.placeholder ?? messages.pickDate }}</span>
+          </template>
+          <template v-else>
+            <span v-if="selectedStart || selectedEnd">
+              {{ selectedStart ? formatDisplay(selectedStart, props.format, props.enableTime, props.locale) : '…' }}
+              –
+              {{ selectedEnd ? formatDisplay(selectedEnd, props.format, props.enableTime, props.locale) : '…' }}
+            </span>
+            <span v-else class="text-muted-foreground">{{ props.placeholder ?? messages.pickPeriod }}</span>
+          </template>
+        </Button>
+      </PopoverTrigger>
+      <button
+        v-if="canClear"
+        type="button"
+        class="relative -ml-8 shrink-0 cursor-pointer rounded-sm p-1 text-muted-foreground hover:bg-accent hover:text-foreground"
+        :title="messages.clear"
+        :aria-label="messages.clear"
+        data-date-clear
+        @click="clear"
+      >
+        <X class="size-4" />
+      </button>
+    </div>
     <PopoverContent align="start" class="w-auto p-3">
       <div class="flex items-center justify-between mb-2">
       <Button variant="ghost" size="icon" @click="prevMonth" :aria-label="messages.previousMonth"><ChevronLeft class="w-4 h-4" /></Button>

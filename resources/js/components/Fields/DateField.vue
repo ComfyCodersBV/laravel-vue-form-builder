@@ -56,8 +56,10 @@ const props = withDefaults(defineProps<DateFieldProps>(), {
   minuteStep: 15,
   hourFrom: 0,
   hourTo: 23,
-  clearable: false,
+  clearable: undefined,
 })
+
+const isClearable = computed(() => props.clearable ?? !(props.markRequired || props.rules?.includes('required')))
 
 const emit = defineEmits<{ 'update:modelValue': [any] }>()
 
@@ -116,7 +118,7 @@ const inputId = useFieldId(() => props.name)
       :hour-from="props.hourFrom"
       :hour-to="props.hourTo"
       :label="props.label"
-      :clearable="props.clearable"
+      :clearable="isClearable"
     />
     <DatePicker
       v-bind="listeners()"
@@ -144,6 +146,7 @@ const inputId = useFieldId(() => props.name)
       :disabled-dates="props.disabledDates"
       :marked-dates="props.markedDates"
       :marked-dates-url="props.markedDatesUrl"
+      :clearable="isClearable"
     />
 
     <template v-if="props.name && !props.range">
