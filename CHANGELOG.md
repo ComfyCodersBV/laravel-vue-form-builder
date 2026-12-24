@@ -2,6 +2,10 @@
 
 All notable changes to `laravel-vue-form-builder` will be documented in this file.
 
+## 1.33.0 - 2026-12-24
+* A `Date`, `DateTime` or `range()` field without a `required` rule shows a cross inside the field that empties it, the same as a time field. It is hidden while the field is empty, disabled or readonly. `->clearable(bool)` overrides it.
+* The standalone `DatePicker` takes a `clearable` prop (default `false`).
+
 ## 1.32.7 - 2026-12-23
 * Update es-toolkit (npm dev dependency) for a security advisory
 * Update npm dev dependencies for security advisories (Vite, parse5, semver)

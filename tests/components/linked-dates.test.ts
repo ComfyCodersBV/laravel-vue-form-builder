@@ -52,7 +52,7 @@ describe('date field with a bound from another field', () => {
 
     const day = (date: string) => document.body.querySelector<HTMLButtonElement>(`button[data-date="${date}"]`)!
 
-    const triggers = () => [...document.body.querySelectorAll<HTMLButtonElement>('form button')]
+    const triggers = () => [...document.body.querySelectorAll<HTMLButtonElement>('form button:not([data-date-clear])')]
 
     const mountForm = (defaults: Record<string, string>, endsAt: Record<string, unknown> = {}) => mount(Form, {
         attachTo: document.body,
