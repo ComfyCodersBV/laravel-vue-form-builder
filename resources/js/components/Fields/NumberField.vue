@@ -7,6 +7,7 @@ import { Button } from '../ui/button';
 import { computed } from 'vue';
 import { useFieldId } from '../../lib/field-id';
 import type { Field } from '../../types/form-builder'
+import { withDecimalPoint } from '../../lib/money';
 import { cn } from '../../lib/utils';
 import { Tooltip, TooltipContent, TooltipTrigger } from '../ui/tooltip';
 import { Info, Minus, Plus } from '@lucide/vue';
@@ -117,11 +118,25 @@ function onBeforeInput(e: InputEvent) {
         return
     }
 
-    const next = (e.target as HTMLInputElement).value + e.data
+    const input = e.target as HTMLInputElement
+    const start = input.selectionStart ?? input.value.length
+    const end = input.selectionEnd ?? start
+    const typed = withDecimalPoint(e.data, messageContext.value.locale)
+    const next = input.value.slice(0, start) + typed + input.value.slice(end)
 
     if (!/^-?\d*\.?\d*$/.test(next)) {
         e.preventDefault()
+
+        return
     }
+
+    if (typed === e.data) {
+        return
+    }
+
+    e.preventDefault()
+    input.setRangeText(typed, start, end, 'end')
+    input.dispatchEvent(new Event('input', { bubbles: true }))
 }
 
 defineOptions({ inheritAttrs: false });

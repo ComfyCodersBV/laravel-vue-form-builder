@@ -60,6 +60,16 @@ export function parseMinorUnits(text: string, decimals: number, locale: string, 
     return { valid: true, value: negative && minor !== 0 ? -minor : minor };
 }
 
+export function withDecimalPoint(text: string, locale: string): string {
+    if (decimalSeparator(locale) !== ',' || text.split(',').length !== 2) {
+        return text;
+    }
+
+    const decimalAt = text.indexOf(',');
+
+    return `${text.slice(0, decimalAt).split('.').join('')}.${text.slice(decimalAt + 1)}`;
+}
+
 function splitDecimal(text: string, decimal: string, decimals: number): [string, string] {
     const strip = (part: string) => SEPARATORS.reduce((carry, separator) => carry.split(separator).join(''), part);
 

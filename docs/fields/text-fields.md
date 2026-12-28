@@ -140,6 +140,9 @@ Number::make('price')
 | `->unsigned()` | Shorthand for `->minValue(0)` |
 | `->stepper()` | Adds increment/decrement buttons around the input |
 
+In a locale with a decimal comma, such as `nl`, the field also accepts a comma: typing or pasting `12,50` gives `12.50`, and
+`1.250,50` gives `1250.50`. The submitted value always has a decimal point.
+
 ### Stepper
 
 ```php
