@@ -1,5 +1,5 @@
 import { mount } from '@vue/test-utils'
-import { afterEach, describe, expect, it } from 'vitest'
+import { afterEach, describe, expect, it, vi } from 'vitest'
 import { nextTick } from 'vue'
 import Form from '../../resources/js/components/Form.vue'
 import { configureFormMessages, resetFormMessages } from '../../resources/js/lib/messages'
@@ -63,12 +63,55 @@ describe('number field decimal comma', () => {
         expect(input.value).toBe(expected)
     })
 
-    it('reads a typed thousands separator once the comma follows', () => {
+    it.each([
+        ['1.250,50', '1250.50'],
+        ['1.250.000,50', '1250000.50'],
+        ['1.5,2', '1.52'],
+    ])('reads a typed %s as %s', (typed, expected) => {
         const input = mountNumber('nl')
 
-        type(input, '1.250,50')
+        type(input, typed)
 
-        expect(input.value).toBe('1250.50')
+        expect(input.value).toBe(expected)
+    })
+
+    it('never reads the decimals of a replaced value as thousands', () => {
+        const input = mountNumber('nl')
+        type(input, '1.5')
+        input.value = '12.500'
+        input.dispatchEvent(new Event('input', { bubbles: true }))
+        input.setSelectionRange(6, 6)
+
+        enter(input, ',')
+
+        expect(input.value).toBe('12.500')
+    })
+
+    it('ignores the beforeinput event of its own insertion', () => {
+        const input = mountNumber('nl')
+        const insertText = vi.fn((_command: string, _showUi?: boolean, text = '') => {
+            enter(input, text)
+
+            return true
+        })
+        document.execCommand = insertText
+
+        type(input, '12,500,')
+
+        expect(input.value).toBe('12.500')
+        expect(insertText).toHaveBeenCalledTimes(1)
+        Reflect.deleteProperty(document, 'execCommand')
+    })
+
+    it('keeps the decimals when an input method adds a second separator', async () => {
+        const input = mountNumber('nl')
+
+        input.value = '12.500,'
+        input.dispatchEvent(new Event('input', { bubbles: true }))
+        input.dispatchEvent(new CompositionEvent('compositionend', { bubbles: true, data: ',' }))
+        await nextTick()
+
+        expect(input.value).toBe('12.500,')
     })
 
     it('keeps the decimals when a second comma follows a converted one', () => {

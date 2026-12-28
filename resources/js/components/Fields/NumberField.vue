@@ -113,66 +113,78 @@ function leftRoundClass() {
     return hasPrepend.value ? 'rounded-l-none border-l-0' : ''
 }
 
-let dotWasTyped = false
+const NUMBER = /^-?\d*\.?\d*$/
+const THOUSANDS = /^-?\d{1,3}(\.\d{3})+$/
+const UNFINISHED_THOUSANDS = /^-?\d{1,3}(\.\d{3})+\.\d{0,3}$/
+
+let typedWithDot: string | null = null
+let inserting = false
 
 function insert(input: HTMLInputElement, text: string, start: number, end: number) {
+    inserting = true
     input.setSelectionRange(start, end)
 
-    if (typeof document.execCommand === 'function' && document.execCommand('insertText', false, text)) {
+    if (typeof document.execCommand === 'function') {
+        document.execCommand('insertText', false, text)
+        inserting = false
+
         return
     }
 
     input.setRangeText(text, start, end, 'end')
     input.dispatchEvent(new Event('input', { bubbles: true }))
+    inserting = false
 }
 
 function onBeforeInput(e: InputEvent) {
-    if (!e.data || e.defaultPrevented || !e.cancelable) {
+    if (inserting || !e.data || e.defaultPrevented || !e.cancelable) {
         return
     }
 
     const input = e.target as HTMLInputElement
-    const start = input.selectionStart ?? input.value.length
+    const value = input.value
+    const start = input.selectionStart ?? value.length
     const end = input.selectionEnd ?? start
-    const before = input.value.slice(0, start)
-    const after = input.value.slice(end)
     const typed = withDecimalPoint(e.data, messageContext.value.locale)
-    const converted = typed !== e.data
+    const next = value.slice(0, start) + typed + value.slice(end)
+    const dotsAreTyped = value === typedWithDot && start === value.length
 
-    if (!input.value.includes('.')) {
-        dotWasTyped = false
-    }
-
-    if (converted && dotWasTyped && /^-?\d{1,3}(\.\d{3})+$/.test(before) && after === '') {
-        e.preventDefault()
-        dotWasTyped = false
-        insert(input, before.split('.').join('') + typed, 0, end)
-
-        return
-    }
-
-    if (!/^-?\d*\.?\d*$/.test(before + typed + after)) {
+    if (typed !== e.data) {
+        typedWithDot = null
         e.preventDefault()
 
+        if (dotsAreTyped && THOUSANDS.test(value)) {
+            insert(input, value.split('.').join('') + typed, 0, end)
+
+            return
+        }
+
+        if (NUMBER.test(next)) {
+            insert(input, typed, start, end)
+        }
+
         return
     }
 
-    dotWasTyped = dotWasTyped || e.data === '.'
+    const continuesThousands = dotsAreTyped
+        && UNFINISHED_THOUSANDS.test(next)
+        && withDecimalPoint(',', messageContext.value.locale) === '.'
 
-    if (!converted) {
+    if (!NUMBER.test(next) && !continuesThousands) {
+        e.preventDefault()
+
         return
     }
 
-    e.preventDefault()
-    insert(input, typed, start, end)
+    typedWithDot = e.data === '.' || dotsAreTyped ? next : null
 }
 
 function onCompositionEnd(e: CompositionEvent) {
-    const input = e.target as HTMLInputElement
-    const value = withDecimalPoint(input.value, messageContext.value.locale)
+    const { value } = e.target as HTMLInputElement
+    const converted = withDecimalPoint(value, messageContext.value.locale)
 
-    if (value !== input.value && /^-?\d*\.?\d*$/.test(value)) {
-        model.value = value
+    if (converted !== value && !value.includes('.') && NUMBER.test(converted)) {
+        model.value = converted
     }
 }
 

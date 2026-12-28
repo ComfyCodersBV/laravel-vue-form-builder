@@ -141,7 +141,7 @@ Number::make('price')
 | `->stepper()` | Adds increment/decrement buttons around the input |
 
 In a locale with a decimal comma, such as `nl`, the field also accepts a comma: typing or pasting `12,50` gives `12.50`, and
-`1.250,50` gives `1250.50`. The submitted value always has a decimal point.
+`1.250,50` gives `1250.50`. A dot in a value that was not typed just now is always a decimal point. The submitted value always has a decimal point.
 
 ### Stepper
 
