@@ -171,7 +171,7 @@ Textarea::make('description')
 
 ## Color
 
-A native color picker next to a text input, so a value can be picked or typed. The text input is the value that gets submitted; the picker also shows a value typed as `#rgb` or without the `#`, and is crossed out while there is no valid color.
+A native color picker next to a text input, so a value can be picked or typed. The text input is the value that gets submitted; the picker is crossed out while that value is not a complete `#rrggbb`.
 
 ```php
 use TranquilTools\FormBuilder\Fields\Color;

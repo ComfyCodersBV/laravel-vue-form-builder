@@ -31,19 +31,7 @@ const model = computed<string>({
     set: (value) => emit('update:modelValue', value),
 })
 
-const shownColor = computed<string | null>(() => {
-    const digits = model.value.trim().replace(/^#/, '')
-
-    if (/^[0-9a-f]{6}$/i.test(digits)) {
-        return `#${digits}`
-    }
-
-    if (/^[0-9a-f]{3}$/i.test(digits)) {
-        return `#${digits.replace(/./g, '$&$&')}`
-    }
-
-    return null
-})
+const hasColor = computed(() => /^#[0-9a-f]{6}$/i.test(model.value))
 
 function selectSwatch(swatch: string): void {
     if (props.disabled || props.readonly) {
@@ -77,16 +65,16 @@ const inputId = useFieldId(() => props.name)
                         type="color"
                         :id="inputId ? `${inputId}_picker` : undefined"
                         :disabled="disabled || readonly"
-                        :value="shownColor ?? '#000000'"
-                        class="size-full cursor-pointer rounded-l-md border border-input bg-background p-1 disabled:cursor-not-allowed"
+                        :value="hasColor ? model : '#000000'"
+                        class="peer size-full cursor-pointer rounded-l-md border border-input bg-background p-1 disabled:cursor-not-allowed"
                         @input="model = ($event.target as HTMLInputElement).value"
                     />
 
                     <span
-                        v-if="shownColor === null"
+                        v-if="!hasColor"
                         aria-hidden="true"
                         data-color-empty
-                        class="pointer-events-none absolute inset-0 flex items-center justify-center overflow-hidden rounded-l-md border border-input bg-background"
+                        class="pointer-events-none absolute inset-0 flex items-center justify-center overflow-hidden rounded-l-md border border-input bg-background peer-focus-visible:border-ring peer-focus-visible:ring-[3px] peer-focus-visible:ring-ring/50"
                     >
                         <span class="h-px w-14 shrink-0 -rotate-36 bg-destructive" />
                     </span>

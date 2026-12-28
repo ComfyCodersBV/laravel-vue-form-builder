@@ -13,21 +13,37 @@ function pickerFor(modelValue: string | null) {
 }
 
 describe('color field picker', () => {
-    it.each([
-        ['#0081d9', '#0081d9'],
-        ['0081d9', '#0081d9'],
-        ['#abc', '#aabbcc'],
-        ['abc', '#aabbcc'],
-        ['#000000', '#000000'],
-    ])('shows %s as %s and leaves the typed value alone', (value, shown) => {
-        const { picker, isEmpty, text } = pickerFor(value);
+    it('shows a complete color', () => {
+        const { picker, isEmpty } = pickerFor('#0081d9');
 
-        expect(picker.element.value).toBe(shown);
+        expect(picker.element.value).toBe('#0081d9');
         expect(isEmpty).toBe(false);
-        expect(text).toBe(value);
     });
 
-    it.each([[''], [null], ['#00'], ['blue']])('shows no color for %s', (value) => {
-        expect(pickerFor(value).isEmpty).toBe(true);
+    it('does not cross out black', () => {
+        expect(pickerFor('#000000').isEmpty).toBe(false);
+    });
+
+    it.each([[''], [null], ['#00'], ['0081d9'], ['blue']])('is crossed out for %s and leaves the typed value alone', (value) => {
+        const { isEmpty, text } = pickerFor(value);
+
+        expect(isEmpty).toBe(true);
+        expect(text).toBe(value ?? '');
+    });
+
+    it('drops the cross once a color is picked', async () => {
+        const wrapper = mount(ColorField, {
+            props: {
+                name: 'brand_color',
+                type: 'color',
+                modelValue: '',
+                'onUpdate:modelValue': (modelValue: string) => wrapper.setProps({ modelValue } as any),
+            } as any,
+        });
+
+        await wrapper.get('input[type=color]').setValue('#ff0000');
+
+        expect(wrapper.emitted('update:modelValue')).toEqual([['#ff0000']]);
+        expect(wrapper.find('[data-color-empty]').exists()).toBe(false);
     });
 });
