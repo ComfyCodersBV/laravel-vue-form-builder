@@ -230,7 +230,7 @@ const inputId = useFieldId(() => props.name);
                     v-bind="listeners()"
                     :aria-describedby="describedBy"
                     type="text"
-                    inputmode="numeric"
+                    inputmode="decimal"
                     v-model="model"
                     @beforeinput="onBeforeInput"
                     @compositionend="onCompositionEnd"
