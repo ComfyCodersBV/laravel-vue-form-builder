@@ -3,7 +3,7 @@
 All notable changes to `laravel-vue-form-builder` will be documented in this file.
 
 ## 1.33.2 - 2026-12-29
-* A `Number` field accepts a decimal comma in a locale that uses one: typing or pasting `12,50` gives `12.50`, and `1.250,50` gives `1250.50`. The comma was dropped before, so `12,50` silently became `1250`.
+* A `Number` field accepts a decimal comma in a locale that uses one: typing or pasting `12,50` gives `12.50`, and `1.250,50` gives `1250.50`. The conversion can be undone and still fires `change`. The comma was dropped before, so `12,50` silently became `1250`.
 * A `Number` field takes the selected text into account, so pasting over a selected value works when only the new value is a valid number.
 
 ## 1.33.1 - 2026-12-28

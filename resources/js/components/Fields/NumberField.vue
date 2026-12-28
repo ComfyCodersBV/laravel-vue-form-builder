@@ -113,30 +113,67 @@ function leftRoundClass() {
     return hasPrepend.value ? 'rounded-l-none border-l-0' : ''
 }
 
+let dotWasTyped = false
+
+function insert(input: HTMLInputElement, text: string, start: number, end: number) {
+    input.setSelectionRange(start, end)
+
+    if (typeof document.execCommand === 'function' && document.execCommand('insertText', false, text)) {
+        return
+    }
+
+    input.setRangeText(text, start, end, 'end')
+    input.dispatchEvent(new Event('input', { bubbles: true }))
+}
+
 function onBeforeInput(e: InputEvent) {
-    if (!e.data) {
+    if (!e.data || e.defaultPrevented || !e.cancelable) {
         return
     }
 
     const input = e.target as HTMLInputElement
     const start = input.selectionStart ?? input.value.length
     const end = input.selectionEnd ?? start
+    const before = input.value.slice(0, start)
+    const after = input.value.slice(end)
     const typed = withDecimalPoint(e.data, messageContext.value.locale)
-    const next = input.value.slice(0, start) + typed + input.value.slice(end)
+    const converted = typed !== e.data
 
-    if (!/^-?\d*\.?\d*$/.test(next)) {
+    if (!input.value.includes('.')) {
+        dotWasTyped = false
+    }
+
+    if (converted && dotWasTyped && /^-?\d{1,3}(\.\d{3})+$/.test(before) && after === '') {
+        e.preventDefault()
+        dotWasTyped = false
+        insert(input, before.split('.').join('') + typed, 0, end)
+
+        return
+    }
+
+    if (!/^-?\d*\.?\d*$/.test(before + typed + after)) {
         e.preventDefault()
 
         return
     }
 
-    if (typed === e.data) {
+    dotWasTyped = dotWasTyped || e.data === '.'
+
+    if (!converted) {
         return
     }
 
     e.preventDefault()
-    input.setRangeText(typed, start, end, 'end')
-    input.dispatchEvent(new Event('input', { bubbles: true }))
+    insert(input, typed, start, end)
+}
+
+function onCompositionEnd(e: CompositionEvent) {
+    const input = e.target as HTMLInputElement
+    const value = withDecimalPoint(input.value, messageContext.value.locale)
+
+    if (value !== input.value && /^-?\d*\.?\d*$/.test(value)) {
+        model.value = value
+    }
 }
 
 defineOptions({ inheritAttrs: false });
@@ -184,6 +221,7 @@ const inputId = useFieldId(() => props.name);
                     inputmode="numeric"
                     v-model="model"
                     @beforeinput="onBeforeInput"
+                    @compositionend="onCompositionEnd"
                     :id="inputId"
                     :name="name"
                     :autocomplete="autocomplete"

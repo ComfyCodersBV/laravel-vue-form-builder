@@ -1,5 +1,6 @@
 import { mount } from '@vue/test-utils'
 import { afterEach, describe, expect, it } from 'vitest'
+import { nextTick } from 'vue'
 import Form from '../../resources/js/components/Form.vue'
 import { configureFormMessages, resetFormMessages } from '../../resources/js/lib/messages'
 
@@ -60,6 +61,42 @@ describe('number field decimal comma', () => {
         enter(input, pasted)
 
         expect(input.value).toBe(expected)
+    })
+
+    it('reads a typed thousands separator once the comma follows', () => {
+        const input = mountNumber('nl')
+
+        type(input, '1.250,50')
+
+        expect(input.value).toBe('1250.50')
+    })
+
+    it('keeps the decimals when a second comma follows a converted one', () => {
+        const input = mountNumber('nl')
+
+        type(input, '12,500,')
+
+        expect(input.value).toBe('12.500')
+    })
+
+    it('leaves the value alone when a listener already refused the input', () => {
+        const input = mountNumber('nl')
+        input.parentElement?.addEventListener('beforeinput', (event) => event.preventDefault(), { capture: true })
+
+        enter(input, '12,50')
+
+        expect(input.value).toBe('')
+    })
+
+    it('converts a comma from an input method after the composition', async () => {
+        const input = mountNumber('nl')
+
+        input.value = '12,5'
+        input.dispatchEvent(new Event('input', { bubbles: true }))
+        input.dispatchEvent(new CompositionEvent('compositionend', { bubbles: true, data: ',5' }))
+        await nextTick()
+
+        expect(input.value).toBe('12.5')
     })
 
     it('refuses a second decimal separator', () => {
