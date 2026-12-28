@@ -2,6 +2,9 @@
 
 All notable changes to `laravel-vue-form-builder` will be documented in this file.
 
+## 1.33.1 - 2026-12-28
+* The picker of a `Color` field is crossed out while the value is not a complete `#rrggbb`, instead of showing black
+
 ## 1.33.0 - 2026-12-24
 * A `Date`, `DateTime` or `range()` field without a `required` rule shows a cross inside the field that empties it, the same as a time field. It is hidden while the field is empty, disabled or readonly. `->clearable(bool)` overrides it.
 * The standalone `DatePicker` takes a `clearable` prop (default `false`).
