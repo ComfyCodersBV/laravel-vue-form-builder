@@ -142,6 +142,10 @@ describe('number field decimal comma', () => {
         expect(input.value).toBe('12.5')
     })
 
+    it('asks a phone for a keyboard with a decimal separator', () => {
+        expect(mountNumber('nl').getAttribute('inputmode')).toBe('decimal')
+    })
+
     it('refuses a second decimal separator', () => {
         const input = mountNumber('nl')
 
